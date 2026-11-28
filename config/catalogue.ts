@@ -1,4 +1,5 @@
 import proCatalogue from "@/lib/pro-catalogue.json";
+import proTemplateParts from "@/lib/pro-template-parts.json";
 import builtRegistry from "@/public/r/registry.json";
 import snapCnRegistry from "@/registry/snap-cn/registry.json";
 import snapCnUiRegistry from "@/registry/snap-cn-ui/registry.json";
@@ -78,7 +79,7 @@ export const PRO_NAMES: string[] = PRO_ITEMS.map((i) => i.name);
  */
 export const ALL_COMPONENT_NAMES: string[] = [
   ...INSTALL_ALL_NAMES,
-  ...PRO_NAMES,
+  ...new Set([...PRO_NAMES, ...proTemplateParts]),
 ];
 
 export const INSTALL_ALL_COMMAND = `npx shadcn@latest add ${INSTALL_ALL_NAMES.map(

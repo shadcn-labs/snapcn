@@ -35,6 +35,33 @@ if (proNames.length === 0) {
   process.exit(0);
 }
 
+/**
+ * Names only — never source — of every pro template and the pro components it
+ * imports. They have no demo, so they are not in `lib/pro-catalogue.json`, and
+ * the middleware 404s any name it was not built knowing: a paying key got
+ * "does not exist" for template-02..10 and everything template-launch imports.
+ * `config/catalogue.ts` reads this into `ALL_COMPONENT_NAMES`.
+ */
+{
+  const items: { name: string; registryDependencies?: string[] }[] =
+    (await readJson(PRO_SOURCE)).items;
+  const byName = new Map(items.map((i) => [i.name, i]));
+  const parts = new Set<string>();
+  // Transitive: a template's component can import another pro component.
+  const queue = items.filter((i) => i.name.startsWith("template-")).map((i) => i.name);
+  for (let n = queue.pop(); n !== undefined; n = queue.pop()) {
+    if (parts.has(n) || !byName.has(n)) continue;
+    parts.add(n);
+    for (const d of byName.get(n)?.registryDependencies ?? []) {
+      if (d.startsWith("@snapcn/")) queue.push(d.slice("@snapcn/".length));
+    }
+  }
+  await writeFile(
+    path.join(root, "lib", "pro-template-parts.json"),
+    `${JSON.stringify([...parts].sort(), null, 2)}\n`,
+  );
+}
+
 await mkdir(PRIVATE_DIR, { recursive: true });
 
 let moved = 0;
