@@ -24,6 +24,6 @@
       "target": "components/snap-cn/bloom-lockup/data.ts"
     }
   ],
-  "docs": "Docs and props: https://snapcn.dev/docs/scenes/bloom-lockup?ref=cli — 120 frames at 30fps; paints its own background. Pass your logo as SVG paths (logo={{ width, height, shapes }}) and your screens as images. — 82 Pro components too — charts, launch scenes, device shots: https://snapcn.dev/docs/pricing?ref=cli-docs",
+  "docs": "Docs and props: https://snapcn.dev/docs/scenes/bloom-lockup?ref=cli — 120 frames at 30fps; paints its own background. Pass your logo as SVG paths (logo={{ width, height, shapes }}) and your screens as images. — 83 Pro components too — charts, launch scenes, device shots: https://snapcn.dev/docs/pricing?ref=cli-docs",
   "type": "registry:component"
 }

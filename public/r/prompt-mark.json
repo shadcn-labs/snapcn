@@ -19,6 +19,6 @@
       "target": "components/snap-cn/prompt-mark.tsx"
     }
   ],
-  "docs": "Docs and props: https://snapcn.dev/docs/ai-input/prompt-mark?ref=cli — text is the prompt (about 11 characters fits the measured pan), name is the lockup's wordmark; colours come from SnapCnTheme (primary is the accent), mode is the mode it opens in and it flashes into the other. 175 frames at 30fps. — 82 Pro components too — charts, launch scenes, device shots: https://snapcn.dev/docs/pricing?ref=cli-docs",
+  "docs": "Docs and props: https://snapcn.dev/docs/ai-input/prompt-mark?ref=cli — text is the prompt (about 11 characters fits the measured pan), name is the lockup's wordmark; colours come from SnapCnTheme (primary is the accent), mode is the mode it opens in and it flashes into the other. 175 frames at 30fps. — 83 Pro components too — charts, launch scenes, device shots: https://snapcn.dev/docs/pricing?ref=cli-docs",
   "type": "registry:component"
 }
