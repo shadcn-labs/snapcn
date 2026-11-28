@@ -12,6 +12,7 @@ import {
 } from "@/lib/gallery-data";
 import { PageJsonLd } from "@/lib/page-json-ld";
 import { Cta } from "./components/sections/cta";
+import { CustomerLogos } from "./components/sections/customer-logos";
 import { FAQ_ITEMS, Faq } from "./components/sections/faq";
 import { Hero } from "./components/sections/hero";
 import {
@@ -133,6 +134,7 @@ export default function Page() {
     <>
       <PageJsonLd graph={jsonLd["@graph"]} path="/" />
       <Hero />
+      <CustomerLogos />
       <ShowcaseCarousel slides={SLIDES} />
       <WhatYouGet />
       <Faq />
