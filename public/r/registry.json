@@ -3026,16 +3026,21 @@
     {
       "name": "template-launch",
       "title": "Launch Video Template",
-      "description": "A finished product-launch video in five beats — hook, product, proof, numbers, wordmark — on one paper with a dissolve between each. Type your words and colours once in LAUNCH_CONTENT; every beat reads them. Each beat lists the components you can swap in, with the command that installs them.",
+      "description": "A new era for your team: bright, fast cuts with a soft, low-saturation accent, from the pile of work to agents that ship.",
       "dependencies": [
         "remotion"
       ],
       "registryDependencies": [
-        "@snapcn/pain-point",
-        "@snapcn/app-reveal",
-        "@snapcn/proof-line",
-        "@snapcn/count-grid",
-        "@snapcn/wordmark-cut"
+        "@snapcn/era-title",
+        "@snapcn/speed-pill",
+        "@snapcn/chip-marquee",
+        "@snapcn/device-wall",
+        "@snapcn/collage-caption",
+        "@snapcn/swoosh-arrow",
+        "@snapcn/table-rise",
+        "@snapcn/control-card",
+        "@snapcn/underline-pair",
+        "@snapcn/lockup-reveal"
       ],
       "files": [
         {
@@ -3392,6 +3397,30 @@
         }
       ],
       "docs": "Docs and props: https://snapcn.dev/docs/scenes/glow-type?ref=cli — 150 frames at 30fps; paints its own background. lineA, lineB, color, dim, background, glow and speed.",
+      "type": "registry:component",
+      "meta": {
+        "access": "pro"
+      }
+    },
+    {
+      "name": "clear-view",
+      "title": "Clear View",
+      "description": "A card of light under a dot matrix: a headline types in and settles smaller as it grows, cuts to a short answer while a glowing line chart draws in beneath it, and the camera drifts with the chart, then snaps forward to chase its last rise to a marker. Replayed from a 5.6s screen recording measured frame by frame: the light fitted as one moving gradient per frame, the dots' own field and lattice, every keystroke, the chart's path and the camera's track.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "clear-view/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/clear-view.tsx"
+        }
+      ],
+      "docs": "Docs and props: https://snapcn.dev/docs/charts/clear-view?ref=cli — 168 frames at 30fps. headline, answer, data (the chart's series), mode, palette, dotPalette, accent, textColor, backdrop, dots, seed, dotPitch, theme and speed.",
       "type": "registry:component",
       "meta": {
         "access": "pro"

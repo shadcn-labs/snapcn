@@ -24,6 +24,6 @@
       "target": "components/snap-cn/gather-lockup/data.ts"
     }
   ],
-  "docs": "Docs and props: https://snapcn.dev/docs/scenes/gather-lockup?ref=cli — 60 frames at 24fps; paints its own background. Pass 15 images, and your logo as SVG paths (logo={{ width, height, shapes }}). — 82 Pro components too — charts, launch scenes, device shots: https://snapcn.dev/docs/pricing?ref=cli-docs",
+  "docs": "Docs and props: https://snapcn.dev/docs/scenes/gather-lockup?ref=cli — 60 frames at 24fps; paints its own background. Pass 15 images, and your logo as SVG paths (logo={{ width, height, shapes }}). — 83 Pro components too — charts, launch scenes, device shots: https://snapcn.dev/docs/pricing?ref=cli-docs",
   "type": "registry:component"
 }
