@@ -741,6 +741,7 @@ const PRO_CATEGORY: Record<string, CategoryId> = {
   "template-launch": "scenes",
   // Social proof
   "chat-thread": "social",
+  "chat-cuts": "social",
   "comment-storm": "social",
   "thank-you-swarm": "social",
   // AI chat input
