@@ -171,6 +171,7 @@ const COMPONENT_QUERY: Record<string, string> = {
   "build-out": "Remotion AI app build animation",
   "chat-thread": "Remotion chat thread animation",
   "chat-cuts": "Remotion DM video with jump cuts",
+  "app-listing": "Remotion App Store listing animation",
   "clear-view": "Remotion glowing line chart animation",
   "glow-pullback": "Remotion pull-back text animation",
   "checkout-push": "Remotion checkout animation",

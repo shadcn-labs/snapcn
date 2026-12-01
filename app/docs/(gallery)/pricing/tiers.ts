@@ -137,17 +137,27 @@ const REGIONAL_NOTE = `Lower prices for Pro and Lifetime in ${new Intl.ListForma
 )}, applied at checkout from your billing country. Needs a card issued there.`;
 
 /**
+ * Digits in a currency's minor unit as Dodo counts it: the ISO 4217 exponent.
+ * Not Intl — CLDR's display digits drift from ISO (newer ICU says IDR has 0,
+ * Dodo still sends IDR in cents), which showed Rp 1,247,386.80 as
+ * Rp 124,738,680 to Indonesian visitors.
+ */
+const ISO_DIGITS: Record<string, number> = Object.fromEntries([
+  ..."BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF"
+    .split(" ")
+    .map((c) => [c, 0]),
+  ..."BHD IQD JOD KWD LYD OMR TND".split(" ").map((c) => [c, 3]),
+]);
+export const minorDigits = (currency: string): number =>
+  ISO_DIGITS[currency.toUpperCase()] ?? 2;
+
+/**
  * An amount as its own currency writes it — "₹4,699", "€112.26",
- * "Rp 849,000". Dodo counts in the currency's minor unit, and Intl knows how
- * many digits that is (IDR has two, VND and JPY none), so the two cannot
- * disagree. Cents only when there are some.
+ * "Rp 849,000". Dodo counts in the currency's ISO minor unit
+ * (`minorDigits`). Cents only when there are some.
  */
 export function money(minor: number, currency: string): string {
-  const digits =
-    new Intl.NumberFormat("en", {
-      style: "currency",
-      currency,
-    }).resolvedOptions().maximumFractionDigits ?? 2;
+  const digits = minorDigits(currency);
   const value = minor / 10 ** digits;
   return new Intl.NumberFormat("en", {
     style: "currency",
@@ -166,11 +176,7 @@ export function money(minor: number, currency: string): string {
  * there is tax ("₹57,985.94 with tax"), and checkout charges it to the paisa.
  */
 function approx(minor: number, currency: string): string {
-  const digits =
-    new Intl.NumberFormat("en", {
-      style: "currency",
-      currency,
-    }).resolvedOptions().maximumFractionDigits ?? 2;
+  const digits = minorDigits(currency);
   const unit = 10 ** digits;
   return `≈ ${money(Math.round(minor / unit) * unit, currency)}`;
 }

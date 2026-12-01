@@ -1,5 +1,11 @@
 [
   {
+    "name": "app-listing",
+    "title": "App Listing",
+    "description": "An App Store product page that builds itself, then throws its icon into the dock. The icon pops in spinning on white, the field falls to black as the name lands letter by letter (each arriving blue and small, springing into place), the page fills in and the camera pushes in. Open blinks under a tap, the icon winds up and is thrown off the page while the camera pulls back to show the page is an iPhone's screen; it arcs over the home screen, the dock parts to make room, and it lands with a squash and a hop before the badge pops. The listing is measured frame by frame from a screen recording; the throw is a real ballistic arc with its own 16-sample motion blur.",
+    "added": "2026-11-30"
+  },
+  {
     "name": "chat-cuts",
     "title": "Chat Cuts",
     "description": "A DM told in cuts. Each message gets its own close-up: the bubble is already its full size, the words land one by one, and the shot rises through the frame — fast in, a slow hang, fast out — until a hard cut to the reply. The last shot pulls back to the whole thread and the final message rises into place under it, typing a letter at a time. Replayed from a 4.9s screen recording measured frame by frame: every shot's rise fitted to under a tenth of a pixel, every word's frame, the bubble and avatar proportions of both the close-ups and the thread.",
