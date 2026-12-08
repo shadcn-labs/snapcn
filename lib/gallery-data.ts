@@ -783,6 +783,17 @@ const PRO_CATEGORY: Record<string, CategoryId> = {
   "glow-frame": "scenes",
   "metal-chip": "scenes",
   "spec-wall": "text",
+  "editor-pullback": "screens",
+  "icon-swirl": "ai-input",
+  "send-flood": "ai-input",
+  "sticker-peel": "logos",
+  "bubble-phone": "screens",
+  "phone-chat": "screens",
+  "punch-strobe": "text",
+  "ghost-prompt": "ai-input",
+  "status-pill": "ai-input",
+  "publish-toggles": "screens",
+  "mark-spin": "logos",
 };
 
 /**
