@@ -1,11 +1,8 @@
 /**
- * Does a regional (PPP) price paid with a foreign card get refunded, not granted?
+ * A regional (PPP) price paid with a foreign card is granted, never refunded.
+ * The auto-refund was removed 2026-12-05: a paying buyer is never turned away.
  *
  * Run with:  pnpm vitest run app/api/webhooks/dodo/__tests__
- *
- * 2026-11-20: a buyer on a French IP set billing to India for the ₹ Lifetime,
- * cycling a US, a French and a US Discover card. The billing country is a
- * dropdown; the card's issuing country is not.
  */
 
 import { createHmac, randomBytes } from "node:crypto";
@@ -15,9 +12,6 @@ vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
   grants: [] as Array<{ plan: string; status: string }>,
-  refunds: [] as string[],
-  cancels: [] as string[],
-  mails: [] as string[],
   row: null as null | Record<string, unknown>,
 }));
 
@@ -34,19 +28,6 @@ vi.mock("@/lib/server/email", () => ({
   sendEmail: async () => true,
   proReadyEmail: () => ({}),
   paymentFailedEmail: () => ({}),
-  regionalRefundEmail: (_to: string, country: string) => {
-    h.mails.push(country);
-    return {};
-  },
-}));
-vi.mock("@/lib/server/dodo", async (orig) => ({
-  ...(await orig<typeof import("@/lib/server/dodo")>()),
-  refundPayment: async (id: string) => {
-    h.refunds.push(id);
-  },
-  cancelSubscription: async (id: string) => {
-    h.cancels.push(id);
-  },
 }));
 
 import { POST } from "@/app/api/webhooks/dodo/route";
@@ -86,73 +67,12 @@ const paid = (data: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   h.grants.length = 0;
-  h.refunds.length = 0;
-  h.cancels.length = 0;
-  h.mails.length = 0;
   h.row = null;
   process.env.DODO_WEBHOOK_SECRET = SECRET;
 });
 
-it("refunds an Indian price paid with a US card, and grants nothing", async () => {
+it("grants a regional price paid with a foreign card", async () => {
   const res = await POST(signed(paid()));
   expect(res.status).toBe(200);
-  expect(h.refunds).toEqual(["pay_1"]);
-  expect(h.grants).toEqual([]);
-  expect(h.mails).toEqual(["IN"]);
-});
-
-it("grants a local card, a cardless local method, and a product with no regional price", async () => {
-  await POST(signed(paid({ card_issuing_country: "IN" })));
-  await POST(signed(paid({ card_issuing_country: undefined })));
-  await POST(
-    signed(paid({ metadata: { product: "commercial", user_id: "user_1" } })),
-  );
-  expect(h.refunds).toEqual([]);
-  expect(h.grants.map((g) => g.status)).toEqual(["active", "active", "active"]);
-});
-
-it("leaves a renewal alone", async () => {
-  await POST(signed(paid({ checkout_session_id: undefined })));
-  expect(h.refunds).toEqual([]);
-});
-
-it("cancels an annual, marks it refunded, and a late subscription.active cannot re-grant it", async () => {
-  await POST(
-    signed(
-      paid({
-        subscription_id: "sub_1",
-        metadata: { product: "everything_annual", user_id: "user_1" },
-      }),
-    ),
-  );
-  expect(h.cancels).toEqual(["sub_1"]);
-  expect(h.refunds).toEqual(["pay_1"]);
-  expect(h.grants).toEqual([{ plan: h.grants[0]?.plan, status: "refunded" }]);
-
-  h.grants.length = 0;
-  h.row = {
-    plan: "everything",
-    status: "refunded",
-    subscriptionId: "sub_1",
-    currentPeriodEnd: null,
-  };
-  await POST(
-    signed({
-      type: "subscription.active",
-      data: {
-        subscription_id: "sub_1",
-        metadata: { product: "everything_annual", user_id: "user_1" },
-      },
-    }),
-  );
-  await POST(
-    signed({
-      type: "subscription.cancelled",
-      data: {
-        subscription_id: "sub_1",
-        metadata: { product: "everything_annual", user_id: "user_1" },
-      },
-    }),
-  );
-  expect(h.grants).toEqual([]);
+  expect(h.grants.map((g) => g.status)).toEqual(["active"]);
 });

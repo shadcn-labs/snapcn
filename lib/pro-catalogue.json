@@ -1,5 +1,71 @@
 [
   {
+    "name": "editor-pullback",
+    "title": "Editor Pullback",
+    "description": "Your product, revealed inside the tool. A logo rises out from behind a phone card as the canvas label slides down to the phone and the card's content melts into blur; the camera pulls back hard and the card lands as the preview pane of a desktop editor, and the window glides down while the caption types in above it, each word rising out of a blur. Everything on screen is drawn in code — a chat answering with a playing video, an editor with layers, canvas and AI chat, the backdrop — so it stays sharp at every zoom; phone, editor and backdrop take screenshots instead. Rebuilt from a 3.7s recording at 24fps, the camera fitted on a continuous clock, the UI's type gliding on sub-pixels.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "icon-swirl",
+    "title": "Icon Swirl",
+    "description": "A request typed while everything it could become swirls past. A prompt types into snapcn's composer — the same card as Ghost Prompt: a hairline surface on a lifted shadow, a square plus, a Templates chip, the model picker, mic and a key-like send — as big rounded picture tiles sweep through in depth and the camera pulls back, until they settle in a cluster to the right of the card. The card's box and every tile's path are tracked from a 2.5s reference; the composer scales with the card and anchors left and right as it narrows, and its type glides on sub-pixels. Tiles take any pictures; the defaults are photographs from snapcn's showcase.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "send-flood",
+    "title": "Send Flood",
+    "description": "The ask, and the moment it is sent. snapcn's composer — the same card as Ghost Prompt: a hairline surface on a lifted shadow, a square plus, a Templates chip, the model picker, mic and a key-like send — opens on a white page; the camera pushes in, a cursor clicks the line, the brief types with the camera panning after the caret, the camera dives onto the send key, the cursor presses it and the key grows into a disc that floods the frame in ink. Black on white throughout; the camera's chain of zooms, the cursor and the typing are measured off a 5.7s reference, the last push re-aimed onto the toolbar's key, and the line glides on sub-pixels under every zoom.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "sticker-peel",
+    "title": "Sticker Peel",
+    "description": "A brand moment in stickers. On a cream board the stickers land one after another as white backings and peel over to their printed faces — your mark, a Shipped badge, a photo, the wordmark, the file you just rendered — building a tilted collage that drifts up the frame. The fold is a true mirror across a sweeping line; landings, hops and the board drift are measured off a 1.4s reference.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "bubble-phone",
+    "title": "Bubble Phone",
+    "description": "The payoff: a question, its answer, and the line it was all for. A lone chat bubble settles on white, a phone fades in around it, and the answer, its source and a picture card rise in; then the phone slides up under a white wash, a listing row slides into the card and the tagline rises in word by word out of a blur. Replayed from a 4.7s recording at 24fps, every frame within 2.5/255, the camera one keyed curve fitted to 0.12px.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "phone-chat",
+    "title": "Phone Chat",
+    "description": "The problem beat, told on a phone. A caption settles above while an iPhone rises over a soft blue corner glow; in the chat app on its screen your message pops in as a grey bubble, the assistant's reply fades in under it, and the camera eases back as the caption fades. Replayed from a 3.2s recording at 24fps, every frame within 5.2/255: the phone's rise, the bubble and the reply fitted to a few hundredths of a pixel.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "punch-strobe",
+    "title": "Punch Strobe",
+    "description": "A punchline that lands, then a strobe. Two lines build word by word on near-white and the keyword types a letter at a time; on the punch the page warms, the type goes black and the keyword lights in a scrolling gradient. Then two grainy gradient washes, a red flash, the lines jump apart and a burst of full-frame pictures — the first blurring in, the last pushing in hard — before the cut. Rebuilt from a 2.5s reference: every word's frame, the punch and the washes measured off the recording.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "ghost-prompt",
+    "title": "Ghost Prompt",
+    "description": "A question typing itself the way autocomplete does. A caret blinks, then each beat of the line surfaces ahead of it as a blurred ghost that rises and solidifies into ink; once the line is done it slides home into a composer card that opens downward into a toolbar — a square plus, a dropdown chip with its icon, the snapcn model picker, mic and a key-like send — each item rising in a beat after the last; the arrow fires and the prompt lifts away. The composer is rebuilt from a shipping AI composer, measured to the half pixel: SF at its text size, the lifted shadow fitted to 0.4 levels. Every part is a prop: chips and their icon, model and mark, buttons, type, radius, how a word surfaces, the exit and the speed; mode=\"dark\" or a theme put it on shadcn tokens. look=\"recording\" swaps in the one-row lit pill of the 4.7s reference it was fitted from, every frame within 0.6/255.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "status-pill",
+    "title": "Status Pill",
+    "description": "The working beat between a prompt and its result. A dark pill opens out of a colour flood with a soft gradient glow under it; a mark chases a lit wedge while the label types in and an ellipsis cycles, then it fills, checks and lands on a done label before drifting up for the cut. Replayed from a 1.9s reference fitted frame by frame on a 1280×720 stage, every frame within 1.5/255.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "publish-toggles",
+    "title": "Publish Toggles",
+    "description": "The moment you ship. An editor rises in over a blooming blue glow; a blue iris closes on its Render button, which turns glossy and pops, then opens into the video it renders: the button's box grows into a 16:9 player, an edge sweeps a draft of the layout into the finished frame while \"Rendering n%\" counts under it and rolls up into \"Ready\", and the frame splits into a row of formats (16:9, 9:16, 1:1) all playing the footage, each re-laid out rather than scaled, landing with its label. The editor, glow, iris and button are replayed from a 24fps film; the render and the split are designed on the same clock.",
+    "added": "2026-12-08"
+  },
+  {
+    "name": "mark-spin",
+    "title": "Mark Spin",
+    "description": "The end card. A small gradient dot pops up, opens like an aperture and the mark spins out of it, then slides left as the name pops in beside it one letter at a time, each landing in the mark's gradient and settling to ink. The whole lockup has a hand-cut edge that boils gently a few times a second, so the hold is never a dead frame. Logo only in snapcn blue, no disc; the name is Geist at medium weight.",
+    "added": "2026-12-08"
+  },
+  {
     "name": "app-listing",
     "title": "App Listing",
     "description": "An App Store product page that builds itself, then throws its icon into the dock. The icon pops in spinning on white, the field falls to black as the name lands letter by letter (each arriving blue and small, springing into place), the page fills in and the camera pushes in. Open blinks under a tap, the icon winds up and is thrown off the page while the camera pulls back to show the page is an iPhone's screen; it arcs over the home screen, the dock parts to make room, and it lands with a squash and a hop before the badge pops. The listing is measured frame by frame from a screen recording; the throw is a real ballistic arc with its own 16-sample motion blur.",
