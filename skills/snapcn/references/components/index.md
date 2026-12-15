@@ -117,6 +117,13 @@ or fetch `https://snapcn.dev/docs/<category>/<name>.md`.
 | `channel-thread` | A Slack-style work chat filling itself in — the team reacting to the launch. | Consumer chat — use `answer-stream` for AI replies. | 110f | social |
 | `logo-collapse` | A short intro: a stack of shots flicks through and collapses into your mark. | Long bumpers — use `logo-flicker` or `logo-assemble`. | 52f | premium |
 | `wordmark-cut` | The end card: a huge wordmark, then a hard cut to its last letters. | Long names; it reads best at 4–8 characters. | 66f | premium |
+| `sequencer-app` | A drawn desktop-app demo with a live music sequencer; `shot` picks close-up, window or both. | Showing your own real UI — use `screen-recording`. | 81f | tech |
+| `chat-publish` | The 'it's done, ship it' beat after a build: reply, preview, Publish. | Long replies — two lines read best. | 73f | clean |
+| `build-collage` | The 'it's generating' beat: your prompt surrounded by what it is making. Pass any number of `images`. | UI screenshots that need to be read — cards are small. | 145f | playful |
+| `prompt-closeup` | The opening beat of an AI product video — the user asks. | A whole conversation — use `answer-stream`. | 69f | clean |
+| `prompt-montage` | Showing range — several use-cases in a few seconds. Each shot is a prompt plus cards. | One prompt that needs time — use `build-collage`. | 106f | playful |
+| `share-swap` | A feature line that escalates (“with teammates” → “with the world”) and lands on an icon. | Long sentences; it wants a short lead and endings. | 107f | clean |
+| `logo-orb` | The end card: mark pops, name arrives, lockup holds. `mark` takes the built-in orb, the snapcn mark or your image. | Long names; it reads best at one or two words. | 121f | premium |
 
 ## UI Primitives
 

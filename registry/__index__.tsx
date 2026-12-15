@@ -8,10 +8,12 @@ import { AnswerStream } from "@/registry/snap-cn/answer-stream";
 import { BlockWordmark } from "@/registry/snap-cn/block-wordmark";
 import { BloomLockup } from "@/registry/snap-cn/bloom-lockup";
 import { BrandWheel } from "@/registry/snap-cn/brand-wheel";
+import { BuildCollage } from "@/registry/snap-cn/build-collage";
 import { ButtonPress } from "@/registry/snap-cn/button-press";
 import { CaptureReveal } from "@/registry/snap-cn/capture-reveal";
 import { CardRail } from "@/registry/snap-cn/card-rail";
 import { ChannelThread } from "@/registry/snap-cn/channel-thread";
+import { ChatPublish } from "@/registry/snap-cn/chat-publish";
 import { CheckCycle } from "@/registry/snap-cn/check-cycle";
 import { ClickType } from "@/registry/snap-cn/click-type";
 import { CountGrid } from "@/registry/snap-cn/count-grid";
@@ -30,13 +32,16 @@ import { LogoAssemble } from "@/registry/snap-cn/logo-assemble";
 import { LogoCollapse } from "@/registry/snap-cn/logo-collapse";
 import { LogoDrift } from "@/registry/snap-cn/logo-drift";
 import { LogoFlicker } from "@/registry/snap-cn/logo-flicker";
+import { LogoOrb } from "@/registry/snap-cn/logo-orb";
 import { MoodboardReveal } from "@/registry/snap-cn/moodboard-reveal";
 import { OrbSwarm } from "@/registry/snap-cn/orb-swarm";
 import { OrbitGallery } from "@/registry/snap-cn/orbit-gallery";
 import { PhoneFrame } from "@/registry/snap-cn/phone-frame";
 import { PhoneStack } from "@/registry/snap-cn/phone-stack";
 import { PortalIntro } from "@/registry/snap-cn/portal-intro";
+import { PromptCloseup } from "@/registry/snap-cn/prompt-closeup";
 import { PromptMark } from "@/registry/snap-cn/prompt-mark";
+import { PromptMontage } from "@/registry/snap-cn/prompt-montage";
 import { PromptSend } from "@/registry/snap-cn/prompt-send";
 import { PromptZoom } from "@/registry/snap-cn/prompt-zoom";
 import { PunchLines } from "@/registry/snap-cn/punch-lines";
@@ -45,6 +50,8 @@ import { ReelWall } from "@/registry/snap-cn/reel-wall";
 import { RosterGrant } from "@/registry/snap-cn/roster-grant";
 import { ScreenRecording } from "@/registry/snap-cn/screen-recording";
 import { SearchTyping } from "@/registry/snap-cn/search-typing";
+import { SequencerApp } from "@/registry/snap-cn/sequencer-app";
+import { ShareSwap } from "@/registry/snap-cn/share-swap";
 import { SkyLockup } from "@/registry/snap-cn/sky-lockup";
 import { SpecSweep } from "@/registry/snap-cn/spec-sweep";
 import { StatusCycle } from "@/registry/snap-cn/status-cycle";
@@ -78,6 +85,34 @@ export interface RegistryEntry {
 }
 
 const registry: Record<string, RegistryEntry> = {
+  "logo-orb": {
+    Component: LogoOrb as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["logo-orb"],
+  },
+  "share-swap": {
+    Component: ShareSwap as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["share-swap"],
+  },
+  "prompt-montage": {
+    Component: PromptMontage as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["prompt-montage"],
+  },
+  "prompt-closeup": {
+    Component: PromptCloseup as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["prompt-closeup"],
+  },
+  "build-collage": {
+    Component: BuildCollage as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["build-collage"],
+  },
+  "chat-publish": {
+    Component: ChatPublish as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["chat-publish"],
+  },
+  "sequencer-app": {
+    Component: SequencerApp as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["sequencer-app"],
+  },
   "agent-steps": {
     Component: AgentSteps,
     config: CONFIGS["agent-steps"],

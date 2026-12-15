@@ -1,0 +1,26 @@
+---
+title: Logo Orb
+description: A glossy orb pops in and spins its highlight, then slides aside as your name reveals word by word into a lockup
+---
+
+<ComponentPreview name="logo-orb" />
+
+## Installation
+
+<InstallBlock name="logo-orb" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="logo-orb" />
+
+## Usage
+
+121 frames at 30fps. The end card: mark pops, name arrives, lockup holds. `mark` takes the built-in orb, the snapcn mark or your image. Every piece of copy, colour, image and timing is a prop; colours come from your `SnapCnTheme`, and `mode` switches light and dark.
+
+```tsx
+import { LogoOrb } from "@/components/snap-cn/logo-orb";
+
+export const Beat = () => <LogoOrb />;
+```

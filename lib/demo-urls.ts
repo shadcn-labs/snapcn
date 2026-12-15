@@ -264,6 +264,22 @@ export const RENDERED_DEMOS: readonly string[] = [
   "bloom-lockup",
   "gather-lockup",
   "sky-lockup",
+  //   prompt-closeup  close-up type riding a sub-pixel camera pan; a missed
+  //                   frame on the Player reads as the prompt sticking.
+  //   build-collage   a dozen photo cards drifting at parallax over random
+  //   prompt-montage  code text: per-frame decodes the Player cannot pace.
+  //   chat-publish    a scroll plus a rising card — slow, smooth motion is
+  //   sequencer-app   where pacing errors show; the app window is hundreds of
+  //                   tiny text nodes re-laid every frame.
+  //   share-swap      word slides and a scaling icon pill on a white page.
+  //   logo-orb        a scale pop with overshoot on a white page, then type.
+  "prompt-closeup",
+  "build-collage",
+  "chat-publish",
+  "sequencer-app",
+  "share-swap",
+  "prompt-montage",
+  "logo-orb",
 ];
 
 /**

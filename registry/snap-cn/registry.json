@@ -1153,6 +1153,188 @@
           "target": "components/snap-cn/card-rail.tsx"
         }
       ]
+    },
+    {
+      "name": "sequencer-app",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/screens/sequencer-app?ref=cli — 81 frames at 30fps. A drawn desktop-app demo with a live music sequencer; `shot` picks close-up, window or both.",
+      "title": "Sequencer App",
+      "description": "A hardware step sequencer writes a drum pattern as its pads light up, then cuts to the desktop app it lives in, still playing. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "sequencer-app/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/sequencer-app/index.tsx"
+        },
+        {
+          "path": "sequencer-app/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/sequencer-app/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "chat-publish",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/ai-input/chat-publish?ref=cli — 73 frames at 30fps. The 'it's done, ship it' beat after a build: reply, preview, Publish.",
+      "title": "Chat Publish",
+      "description": "An assistant reply lands with its mark, the chat scrolls up, and a card rises with a preview and a Publish button that gets pressed. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "chat-publish/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/chat-publish/index.tsx"
+        },
+        {
+          "path": "chat-publish/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/chat-publish/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "build-collage",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/ai-input/build-collage?ref=cli — 145 frames at 30fps. The 'it's generating' beat: your prompt surrounded by what it is making. Pass any number of `images`.",
+      "title": "Build Collage",
+      "description": "A prompt pill pulls back while photo cards pop in around it, then folds into a “Building ···” status beside your mark as the collage drifts outward. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "build-collage/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/build-collage/index.tsx"
+        },
+        {
+          "path": "build-collage/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/build-collage/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "prompt-closeup",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/ai-input/prompt-closeup?ref=cli — 69 frames at 30fps. The opening beat of an AI product video — the user asks.",
+      "title": "Prompt Close-up",
+      "description": "An extreme close-up of a chat composer: a prompt types in while the camera rides the caret across the pill to the mic and send button. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "prompt-closeup/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/prompt-closeup/index.tsx"
+        },
+        {
+          "path": "prompt-closeup/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/prompt-closeup/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "prompt-montage",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/ai-input/prompt-montage?ref=cli — 106 frames at 30fps. Showing range — several use-cases in a few seconds. Each shot is a prompt plus cards.",
+      "title": "Prompt Montage",
+      "description": "A hard-cut montage of prompts, each typing inside its own drifting collage of dashboard cards and photos. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "prompt-montage/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/prompt-montage/index.tsx"
+        },
+        {
+          "path": "prompt-montage/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/prompt-montage/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "share-swap",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/text/share-swap?ref=cli — 107 frames at 30fps. A feature line that escalates (“with teammates” → “with the world”) and lands on an icon.",
+      "title": "Share Swap",
+      "description": "A line builds word by word, its ending swaps for a new phrase, and an icon pill opens between the words. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "share-swap/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/share-swap/index.tsx"
+        },
+        {
+          "path": "share-swap/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/share-swap/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "logo-orb",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/logos/logo-orb?ref=cli — 121 frames at 30fps. The end card: mark pops, name arrives, lockup holds. `mark` takes the built-in orb, the snapcn mark or your image.",
+      "title": "Logo Orb",
+      "description": "A glossy orb pops in and spins its highlight, then slides aside as your name reveals word by word into a lockup. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "logo-orb/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/logo-orb/index.tsx"
+        },
+        {
+          "path": "logo-orb/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/logo-orb/data.ts"
+        }
+      ]
     }
   ]
 }

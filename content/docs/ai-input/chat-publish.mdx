@@ -1,0 +1,26 @@
+---
+title: Chat Publish
+description: An assistant reply lands with its mark, the chat scrolls up, and a card rises with a preview and a Publish button that gets pressed
+---
+
+<ComponentPreview name="chat-publish" />
+
+## Installation
+
+<InstallBlock name="chat-publish" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="chat-publish" />
+
+## Usage
+
+73 frames at 30fps. The 'it's done, ship it' beat after a build: reply, preview, Publish. Every piece of copy, colour, image and timing is a prop; colours come from your `SnapCnTheme`, and `mode` switches light and dark.
+
+```tsx
+import { ChatPublish } from "@/components/snap-cn/chat-publish";
+
+export const Beat = () => <ChatPublish />;
+```

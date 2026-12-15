@@ -99,6 +99,13 @@ export const CATEGORY_QUERY: Record<CategoryId, string> = {
  * keep their words.
  */
 const COMPONENT_QUERY: Record<string, string> = {
+  "logo-orb": "Remotion orb logo reveal animation",
+  "share-swap": "Remotion word swap with icon animation",
+  "prompt-montage": "Remotion AI prompt montage animation",
+  "prompt-closeup": "Remotion AI prompt typing close-up",
+  "build-collage": "Remotion AI building collage animation",
+  "chat-publish": "Remotion AI chat publish animation",
+  "sequencer-app": "Remotion desktop app demo animation",
   "text-reveal": "Remotion word-by-word text reveal",
   "type-morph": "Remotion typewriter effect",
   "font-shuffle": "Remotion font switching title animation",

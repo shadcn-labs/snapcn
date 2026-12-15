@@ -1,0 +1,26 @@
+---
+title: Build Collage
+description: A prompt pill pulls back while photo cards pop in around it, then folds into a “Building ···” status beside your mark as the collage drifts outward
+---
+
+<ComponentPreview name="build-collage" />
+
+## Installation
+
+<InstallBlock name="build-collage" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="build-collage" />
+
+## Usage
+
+145 frames at 30fps. The 'it's generating' beat: your prompt surrounded by what it is making. Pass any number of `images`. Every piece of copy, colour, image and timing is a prop; colours come from your `SnapCnTheme`, and `mode` switches light and dark.
+
+```tsx
+import { BuildCollage } from "@/components/snap-cn/build-collage";
+
+export const Beat = () => <BuildCollage />;
+```

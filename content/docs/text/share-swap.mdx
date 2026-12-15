@@ -1,0 +1,26 @@
+---
+title: Share Swap
+description: A line builds word by word, its ending swaps for a new phrase, and an icon pill opens between the words
+---
+
+<ComponentPreview name="share-swap" />
+
+## Installation
+
+<InstallBlock name="share-swap" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="share-swap" />
+
+## Usage
+
+107 frames at 30fps. A feature line that escalates (“with teammates” → “with the world”) and lands on an icon. Every piece of copy, colour, image and timing is a prop; colours come from your `SnapCnTheme`, and `mode` switches light and dark.
+
+```tsx
+import { ShareSwap } from "@/components/snap-cn/share-swap";
+
+export const Beat = () => <ShareSwap />;
+```
