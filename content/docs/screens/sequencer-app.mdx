@@ -1,0 +1,26 @@
+---
+title: Sequencer App
+description: A hardware step sequencer writes a drum pattern as its pads light up, then cuts to the desktop app it lives in, still playing
+---
+
+<ComponentPreview name="sequencer-app" />
+
+## Installation
+
+<InstallBlock name="sequencer-app" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="sequencer-app" />
+
+## Usage
+
+81 frames at 30fps. A drawn desktop-app demo with a live music sequencer; `shot` picks close-up, window or both. Every piece of copy, colour, image and timing is a prop; colours come from your `SnapCnTheme`, and `mode` switches light and dark.
+
+```tsx
+import { SequencerApp } from "@/components/snap-cn/sequencer-app";
+
+export const Beat = () => <SequencerApp />;
+```

@@ -9,6 +9,10 @@
     "prompt-mark",
     "answer-stream",
     "agent-steps",
-    "answer-highlight"
+    "answer-highlight",
+    "chat-publish",
+    "build-collage",
+    "prompt-closeup",
+    "prompt-montage"
   ]
 }

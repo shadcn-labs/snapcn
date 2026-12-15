@@ -1,0 +1,26 @@
+---
+title: Prompt Montage
+description: A hard-cut montage of prompts, each typing inside its own drifting collage of dashboard cards and photos
+---
+
+<ComponentPreview name="prompt-montage" />
+
+## Installation
+
+<InstallBlock name="prompt-montage" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="prompt-montage" />
+
+## Usage
+
+106 frames at 30fps. Showing range — several use-cases in a few seconds. Each shot is a prompt plus cards. Every piece of copy, colour, image and timing is a prop; colours come from your `SnapCnTheme`, and `mode` switches light and dark.
+
+```tsx
+import { PromptMontage } from "@/components/snap-cn/prompt-montage";
+
+export const Beat = () => <PromptMontage />;
+```

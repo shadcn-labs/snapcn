@@ -62,11 +62,11 @@ notes). Don't read every file.
 
 | Category | Tier | Components |
 |---|---|---|
-| **Text & Titles** | `snapcn` | `text-reveal`, `type-morph`, `text-swell`, `text-highlight`, `text-swap`, `text-build`, `text-rewrite`, `text-select`, `word-flip`, `punch-lines`, `word-gather`, `word-wheel` |
+| **Text & Titles** | `snapcn` | `text-reveal`, `type-morph`, `text-swell`, `text-highlight`, `text-swap`, `text-build`, `text-rewrite`, `text-select`, `word-flip`, `punch-lines`, `word-gather`, `word-wheel`, `share-swap` |
 | **Captions** | `snapcn` | `word-captions`, `karaoke-captions` |
-| **AI Chat Input** | `snapcn` | `prompt-send`, `search-typing`, `prompt-zoom`, `answer-stream`, `answer-highlight`, `agent-steps` |
-| **Screens & Devices** | `snapcn` | `phone-frame`, `laptop-frame`, `terminal-simulator`, `screen-recording`, `cursor-track` |
-| **Logos** | `snapcn` | `logo-assemble`, `logo-flicker`, `logo-collapse`, `logo-drift`, `block-wordmark`, `wordmark-cut` |
+| **AI Chat Input** | `snapcn` | `prompt-send`, `search-typing`, `prompt-zoom`, `answer-stream`, `answer-highlight`, `agent-steps`, `chat-publish`, `build-collage`, `prompt-closeup`, `prompt-montage` |
+| **Screens & Devices** | `snapcn` | `phone-frame`, `laptop-frame`, `terminal-simulator`, `screen-recording`, `cursor-track`, `sequencer-app` |
+| **Logos** | `snapcn` | `logo-assemble`, `logo-flicker`, `logo-collapse`, `logo-drift`, `block-wordmark`, `wordmark-cut`, `logo-orb` |
 | **Scenes** | `snapcn` | `announce-title`, `hero-launch`, `orbit-gallery`, `moodboard-reveal`, `status-cycle`, `count-grid`, `roster-grant`, `orb-swarm`, `reel-collage`, `card-rail`, `cut-lockup`, `bloom-lockup`, `gather-lockup`, `sky-lockup` |
 | **Social Proof** | `snapcn` | `follower-rush`, `channel-thread` |
 | **Effects** | `snapcn` | `pulsing-border` |

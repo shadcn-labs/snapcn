@@ -6,10 +6,12 @@ import { answerStreamConfig } from "@/registry/snap-cn/answer-stream/config";
 import { blockWordmarkConfig } from "@/registry/snap-cn/block-wordmark/config";
 import { bloomLockupConfig } from "@/registry/snap-cn/bloom-lockup/config";
 import { brandWheelConfig } from "@/registry/snap-cn/brand-wheel/config";
+import { buildCollageConfig } from "@/registry/snap-cn/build-collage/config";
 import { buttonPressConfig } from "@/registry/snap-cn/button-press/config";
 import { captureRevealConfig } from "@/registry/snap-cn/capture-reveal/config";
 import { cardRailConfig } from "@/registry/snap-cn/card-rail/config";
 import { channelThreadConfig } from "@/registry/snap-cn/channel-thread/config";
+import { chatPublishConfig } from "@/registry/snap-cn/chat-publish/config";
 import { checkCycleConfig } from "@/registry/snap-cn/check-cycle/config";
 import { clickTypeConfig } from "@/registry/snap-cn/click-type/config";
 import { countGridConfig } from "@/registry/snap-cn/count-grid/config";
@@ -28,13 +30,16 @@ import { logoAssembleConfig } from "@/registry/snap-cn/logo-assemble/config";
 import { logoCollapseConfig } from "@/registry/snap-cn/logo-collapse/config";
 import { logoDriftConfig } from "@/registry/snap-cn/logo-drift/config";
 import { logoFlickerConfig } from "@/registry/snap-cn/logo-flicker/config";
+import { logoOrbConfig } from "@/registry/snap-cn/logo-orb/config";
 import { moodboardRevealConfig } from "@/registry/snap-cn/moodboard-reveal/config";
 import { orbSwarmConfig } from "@/registry/snap-cn/orb-swarm/config";
 import { orbitGalleryConfig } from "@/registry/snap-cn/orbit-gallery/config";
 import { phoneFrameConfig } from "@/registry/snap-cn/phone-frame/config";
 import { phoneStackConfig } from "@/registry/snap-cn/phone-stack/config";
 import { portalIntroConfig } from "@/registry/snap-cn/portal-intro/config";
+import { promptCloseupConfig } from "@/registry/snap-cn/prompt-closeup/config";
 import { promptMarkConfig } from "@/registry/snap-cn/prompt-mark/config";
+import { promptMontageConfig } from "@/registry/snap-cn/prompt-montage/config";
 import { promptSendConfig } from "@/registry/snap-cn/prompt-send/config";
 import { promptZoomConfig } from "@/registry/snap-cn/prompt-zoom/config";
 import { punchLinesConfig } from "@/registry/snap-cn/punch-lines/config";
@@ -43,6 +48,8 @@ import { reelWallConfig } from "@/registry/snap-cn/reel-wall/config";
 import { rosterGrantConfig } from "@/registry/snap-cn/roster-grant/config";
 import { screenRecordingConfig } from "@/registry/snap-cn/screen-recording/config";
 import { searchTypingConfig } from "@/registry/snap-cn/search-typing/config";
+import { sequencerAppConfig } from "@/registry/snap-cn/sequencer-app/config";
+import { shareSwapConfig } from "@/registry/snap-cn/share-swap/config";
 import { skyLockupConfig } from "@/registry/snap-cn/sky-lockup/config";
 import { specSweepConfig } from "@/registry/snap-cn/spec-sweep/config";
 import { statusCycleConfig } from "@/registry/snap-cn/status-cycle/config";
@@ -75,6 +82,13 @@ import { typeMorphConfig } from "./snap-cn/type-morph/config";
  * from, and there is one place that decides what a control is.
  */
 export const CONFIGS: Record<string, ComponentConfig> = {
+  "logo-orb": logoOrbConfig,
+  "share-swap": shareSwapConfig,
+  "prompt-montage": promptMontageConfig,
+  "prompt-closeup": promptCloseupConfig,
+  "build-collage": buildCollageConfig,
+  "chat-publish": chatPublishConfig,
+  "sequencer-app": sequencerAppConfig,
   "agent-steps": agentStepsConfig,
   "announce-title": announceTitleConfig,
   "answer-highlight": answerHighlightConfig,

@@ -107,6 +107,62 @@ export interface GalleryItem {
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
+    name: "Logo Orb",
+    description:
+      "A glossy orb pops in and spins its highlight, then slides aside as your name reveals word by word into a lockup",
+    category: "logos",
+    href: "/docs/logos/logo-orb",
+    added: "2026-12-15",
+  },
+  {
+    name: "Share Swap",
+    description:
+      "A line builds word by word, its ending swaps for a new phrase, and an icon pill opens between the words",
+    category: "text",
+    href: "/docs/text/share-swap",
+    added: "2026-12-15",
+  },
+  {
+    name: "Prompt Montage",
+    description:
+      "A hard-cut montage of prompts, each typing inside its own drifting collage of dashboard cards and photos",
+    category: "ai-input",
+    href: "/docs/ai-input/prompt-montage",
+    added: "2026-12-15",
+  },
+  {
+    name: "Prompt Close-up",
+    description:
+      "An extreme close-up of a chat composer: a prompt types in while the camera rides the caret across the pill to the mic and send button",
+    category: "ai-input",
+    href: "/docs/ai-input/prompt-closeup",
+    added: "2026-12-15",
+  },
+  {
+    name: "Build Collage",
+    description:
+      "A prompt pill pulls back while photo cards pop in around it, then folds into a “Building ···” status beside your mark as the collage drifts outward",
+    category: "ai-input",
+    href: "/docs/ai-input/build-collage",
+    added: "2026-12-15",
+  },
+  {
+    name: "Chat Publish",
+    description:
+      "An assistant reply lands with its mark, the chat scrolls up, and a card rises with a preview and a Publish button that gets pressed",
+    category: "ai-input",
+    href: "/docs/ai-input/chat-publish",
+    added: "2026-12-15",
+  },
+  {
+    name: "Sequencer App",
+    description:
+      "A hardware step sequencer writes a drum pattern as its pads light up, then cuts to the desktop app it lives in, still playing",
+    category: "screens",
+    href: "/docs/screens/sequencer-app",
+    added: "2026-12-15",
+  },
+  {
     name: "Phone Stack",
     description:
       "Phone screens playing clips rise out of a blur one after another, each pushing the stack back so the older ones peek out on top",

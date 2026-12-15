@@ -9,6 +9,7 @@
     "terminal-simulator",
     "screen-recording",
     "cursor-track",
-    "capture-reveal"
+    "capture-reveal",
+    "sequencer-app"
   ]
 }
