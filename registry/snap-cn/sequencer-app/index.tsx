@@ -1826,7 +1826,7 @@ export const SequencerApp = ({
         sans={sans}
         mono={mono}
         p={p}
-        zoom={DEVICE.settle.reduce(
+        zoom={DEVICE.settle.reduce<number>(
           (z, k) => z + k.amp * Math.exp(-g / k.tau),
           DEVICE.zoom,
         )}
