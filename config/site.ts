@@ -73,6 +73,35 @@ export const LABS_SECTIONS: { title: string; items: LabsLink[] }[] = [
         name: "mdxcn",
         description: "Callouts, steps and charts for MDX docs.",
       },
+      {
+        href: "https://inspectcn.arhamkhnz.com",
+        name: "inspectcn",
+        description:
+          "Chrome extension to inspect and extract shadcn theme tokens.",
+      },
+      {
+        href: "https://www.shadcn-form.com",
+        name: "form-builder",
+        description: "Visual form builder for shadcn/ui — drag, drop, ship.",
+      },
+      {
+        href: "https://sensory-ui.com",
+        name: "sensory-ui",
+        description:
+          "Sound-enabled components for React, built on the Web Audio API.",
+      },
+      {
+        href: "https://pinui.xyz",
+        name: "pin-ui",
+        description:
+          "Animated React components rebuilt from Pinterest designs, on Motion.",
+      },
+      {
+        href: "https://transition-kit.space",
+        name: "transition-kit",
+        description:
+          "UI transition components for React, built on View Transitions.",
+      },
     ],
   },
   {
@@ -92,6 +121,16 @@ export const LABS_SECTIONS: { title: string; items: LabsLink[] }[] = [
         href: "https://shadcn-cssinjs.com",
         name: "shadcn-cssinjs",
         description: "shadcn components styled with StyleX.",
+      },
+      {
+        href: "https://www.shadcn-remix.com",
+        name: "shadcn-remix",
+        description: "shadcn/ui port for Remix 3.",
+      },
+      {
+        href: "https://shadcn-effect.com",
+        name: "shadcn-effect",
+        description: "shadcn/ui port for Effect UI.",
       },
     ],
   },
