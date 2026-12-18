@@ -112,19 +112,19 @@ function Panel({
         animate={{ height: "auto" }}
         exit={{ height: header }}
         transition={SHEET}
-        className="fixed inset-x-0 z-[39] max-h-[calc(100dvh-4rem)] overflow-hidden border-border border-b bg-background/80 backdrop-blur-xl"
+        className="fixed inset-x-0 z-[39] flex max-h-[calc(100dvh-4rem)] flex-col overflow-hidden border-border border-b bg-background/80 backdrop-blur-xl"
         style={{ top }}
         onMouseEnter={() => onHold(true)}
         onMouseLeave={() => onHold(false)}
       >
         {/* Room for the header, which sits on top of this layer. */}
-        <div style={{ height: header }} />
+        <div className="shrink-0" style={{ height: header }} />
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.18 }}
-          className="section flex flex-col gap-3 pt-1 pb-5"
+          className="section flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-1 pb-5"
         >
           {/* One line of who makes these, then every project in a compact grid:
               name, and what it is for on one truncated line. */}
