@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
+import { Snow } from "@/components/snow";
 import {
   RENDERED_DEMOS,
   renderedDemoPoster,
@@ -133,6 +134,7 @@ export default function Page() {
   return (
     <>
       <PageJsonLd graph={jsonLd["@graph"]} path="/" />
+      <Snow />
       <Hero />
       <CustomerLogos />
       <ShowcaseCarousel slides={SLIDES} />

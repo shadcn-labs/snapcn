@@ -476,13 +476,13 @@ export const OFFER = {
 } as const;
 
 /**
- * The site-wide banner's offer: Black Friday, run early — from 18 Nov 12:45 UTC to the end of
- * Mon 1 Dec PT (`startsAt`/`endsAt`, UTC). Not one percent for everything —
+ * The site-wide banner's offer: the Christmas sale, from 21 Dec 13:30 UTC to the
+ * end of Thu 31 Dec PT (`startsAt`/`endsAt`, UTC). The Black Friday shape again —
  * Lifetime $279 → $199 and Commercial $499 → $399; the annual is not on sale,
  * so none of the annual subscribers is undercut.
  *
  * Each product has its own code because Dodo codes are one percentage each.
- * Both were created in live and test on 2026-11-18, each restricted to its one
+ * Both were created in live and test on 2026-12-21, each restricted to its one
  * product, `per_customer_usage_limit: 1`, with Dodo's own `starts_at` and
  * `expires_at` set to this window, so a code can neither start early nor
  * outlive the banner. The percents are what Dodo holds (basis points / 100):
@@ -490,17 +490,17 @@ export const OFFER = {
  * price's own precision they read "$199" and "$399". Regional (PPP) prices
  * take the same percentage.
  *
- * SNAPCN10 (the old per-browser banner code) was set to expire at `startsAt`.
  * `OFFER` (SNAPCN25) stays: inside the window the banner wins on the products
- * it covers, and the earned code still applies to the annual.
+ * it covers, and the earned code still applies to the annual. Black Friday ran
+ * SNAPCNBF / SNAPCNBFTEAM, 18 Nov – 2 Dec.
  */
 export const BANNER_OFFER = {
-  name: "Black Friday",
-  startsAt: "2026-11-18T12:45:00Z",
-  endsAt: "2026-12-02T08:00:00Z",
+  name: "Christmas sale",
+  startsAt: "2026-12-21T13:30:00Z",
+  endsAt: "2027-01-01T08:00:00Z",
   products: {
-    lifetime: { code: "SNAPCNBF", percent: 28.68 },
-    commercial: { code: "SNAPCNBFTEAM", percent: 20.04 },
+    lifetime: { code: "SNAPCNXMAS", percent: 28.68 },
+    commercial: { code: "SNAPCNXMASTEAM", percent: 20.04 },
   },
 } as const;
 
