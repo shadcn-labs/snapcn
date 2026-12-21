@@ -246,7 +246,7 @@ describe("entitledPlan", () => {
   });
 });
 
-describe("BANNER_OFFER (Black Friday)", () => {
+describe("BANNER_OFFER (Christmas sale)", () => {
   it("prices Lifetime at $199 and Commercial at $399, the annual not at all", () => {
     const at = (product: string, cents: number) =>
       Math.round(cents * (1 - (bannerOfferFor(product)?.percent ?? 0) / 100));

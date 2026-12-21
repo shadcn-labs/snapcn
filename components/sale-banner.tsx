@@ -13,7 +13,7 @@ import { BANNER_OFFER } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 // Archivo at its widest, blackest instance: the extended poster grotesk the
-// "BLACK FRIDAY" lettering wants. Not preloaded — it paints one card, in a rail.
+// sale lettering wants. Not preloaded — it paints one card, in a rail.
 const poster = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
@@ -40,7 +40,7 @@ export function remaining(ms: number) {
 }
 
 /**
- * The site-wide offer bar: Black Friday, from `BANNER_OFFER.startsAt` until
+ * The site-wide offer bar: the Christmas sale, from `BANNER_OFFER.startsAt` until
  * `BANNER_OFFER.endsAt`, when it goes and checkout stops applying the codes.
  * One line on the brand blue (`--primary`), the whole bar a link, a shadcn
  * `Button` as the chip and a soft glow drifting across. Percents, not prices:
@@ -191,11 +191,6 @@ export function SaleBanner() {
       {/* One soft light crossing the bar: 120px wide, ~36% white at its heart
           and gone at its edge, taller than the bar so it lifts it top to
           bottom — a radial gradient, not a blur, so it never smears. */}
-      {/* Black Friday's shade: the blue falls to near-black at both ends. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(0_0_0/0.55),rgb(0_0_0/0.12)_30%,rgb(0_0_0/0.12)_70%,rgb(0_0_0/0.55))]"
-      />
       <span
         aria-hidden
         className="pointer-events-none absolute top-1/2 left-0 h-[200%] w-30 animate-[banner-sweep_7s_ease-in-out_infinite] bg-[radial-gradient(closest-side,rgb(255_255_255/0.36),rgb(255_255_255/0.16)_50%,transparent)] motion-reduce:hidden"
@@ -208,12 +203,12 @@ export function SaleBanner() {
         className="group relative flex h-full items-center justify-center gap-3 px-10 text-sm"
       >
         <Lettering
-          lines={[{ text: "BLACK FRIDAY", x: 2, y: 24, w: 196 }]}
+          lines={[{ text: "CHRISTMAS SALE", x: 2, y: 24, w: 228 }]}
           size={24}
           depth={3}
           step={1.4}
           rotate={0}
-          viewBox={[204, 32]}
+          viewBox={[236, 32]}
           stroke={1.2}
           className="hidden h-[18px] w-auto shrink-0 sm:block"
         />
