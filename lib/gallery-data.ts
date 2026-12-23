@@ -107,6 +107,38 @@ export interface GalleryItem {
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
+    name: "MCP Connect",
+    description:
+      "A title splits around your logo, a settings window tips up, the command types itself, and a cursor presses Connect",
+    category: "scenes",
+    href: "/docs/scenes/mcp-connect",
+    added: "2026-12-23",
+  },
+  {
+    name: "Brush Lettering",
+    description:
+      "Words painted by hand in brush ink, twelve drawings a second, each one half wiped and bent into the next",
+    category: "text",
+    href: "/docs/text/brush-lettering",
+    added: "2026-12-23",
+  },
+  {
+    name: "Photo Carousel",
+    description:
+      "A full-frame photo types its caption, shrinks into a strip of photos, and the strip whips from one captioned card to the next, then loops back to the start",
+    category: "scenes",
+    href: "/docs/scenes/photo-carousel",
+    added: "2026-12-23",
+  },
+  {
+    name: "Chroma Trail",
+    description:
+      "A line builds word by word, each word sliding into place with a smear of orange, yellow and pink ink trailing behind it, then parts down the middle",
+    category: "text",
+    href: "/docs/text/chroma-trail",
+    added: "2026-12-23",
+  },
+  {
     name: "Logo Orb",
     description:
       "A glossy orb pops in and spins its highlight, then slides aside as your name reveals word by word into a lockup",

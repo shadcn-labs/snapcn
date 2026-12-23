@@ -99,6 +99,10 @@ export const CATEGORY_QUERY: Record<CategoryId, string> = {
  * keep their words.
  */
 const COMPONENT_QUERY: Record<string, string> = {
+  "mcp-connect": "Remotion MCP server launch video",
+  "brush-lettering": "Remotion hand painted text animation",
+  "photo-carousel": "Remotion photo carousel animation",
+  "chroma-trail": "Remotion chromatic text trail animation",
   "logo-orb": "Remotion orb logo reveal animation",
   "share-swap": "Remotion word swap with icon animation",
   "prompt-montage": "Remotion AI prompt montage animation",

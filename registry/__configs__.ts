@@ -6,6 +6,7 @@ import { answerStreamConfig } from "@/registry/snap-cn/answer-stream/config";
 import { blockWordmarkConfig } from "@/registry/snap-cn/block-wordmark/config";
 import { bloomLockupConfig } from "@/registry/snap-cn/bloom-lockup/config";
 import { brandWheelConfig } from "@/registry/snap-cn/brand-wheel/config";
+import { brushLetteringConfig } from "@/registry/snap-cn/brush-lettering/config";
 import { buildCollageConfig } from "@/registry/snap-cn/build-collage/config";
 import { buttonPressConfig } from "@/registry/snap-cn/button-press/config";
 import { captureRevealConfig } from "@/registry/snap-cn/capture-reveal/config";
@@ -13,6 +14,7 @@ import { cardRailConfig } from "@/registry/snap-cn/card-rail/config";
 import { channelThreadConfig } from "@/registry/snap-cn/channel-thread/config";
 import { chatPublishConfig } from "@/registry/snap-cn/chat-publish/config";
 import { checkCycleConfig } from "@/registry/snap-cn/check-cycle/config";
+import { chromaTrailConfig } from "@/registry/snap-cn/chroma-trail/config";
 import { clickTypeConfig } from "@/registry/snap-cn/click-type/config";
 import { countGridConfig } from "@/registry/snap-cn/count-grid/config";
 import { cursorTrackConfig } from "@/registry/snap-cn/cursor-track/config";
@@ -31,11 +33,13 @@ import { logoCollapseConfig } from "@/registry/snap-cn/logo-collapse/config";
 import { logoDriftConfig } from "@/registry/snap-cn/logo-drift/config";
 import { logoFlickerConfig } from "@/registry/snap-cn/logo-flicker/config";
 import { logoOrbConfig } from "@/registry/snap-cn/logo-orb/config";
+import { mcpConnectConfig } from "@/registry/snap-cn/mcp-connect/config";
 import { moodboardRevealConfig } from "@/registry/snap-cn/moodboard-reveal/config";
 import { orbSwarmConfig } from "@/registry/snap-cn/orb-swarm/config";
 import { orbitGalleryConfig } from "@/registry/snap-cn/orbit-gallery/config";
 import { phoneFrameConfig } from "@/registry/snap-cn/phone-frame/config";
 import { phoneStackConfig } from "@/registry/snap-cn/phone-stack/config";
+import { photoCarouselConfig } from "@/registry/snap-cn/photo-carousel/config";
 import { portalIntroConfig } from "@/registry/snap-cn/portal-intro/config";
 import { promptCloseupConfig } from "@/registry/snap-cn/prompt-closeup/config";
 import { promptMarkConfig } from "@/registry/snap-cn/prompt-mark/config";
@@ -82,6 +86,10 @@ import { typeMorphConfig } from "./snap-cn/type-morph/config";
  * from, and there is one place that decides what a control is.
  */
 export const CONFIGS: Record<string, ComponentConfig> = {
+  "mcp-connect": mcpConnectConfig,
+  "brush-lettering": brushLetteringConfig,
+  "photo-carousel": photoCarouselConfig,
+  "chroma-trail": chromaTrailConfig,
   "logo-orb": logoOrbConfig,
   "share-swap": shareSwapConfig,
   "prompt-montage": promptMontageConfig,

@@ -8,6 +8,7 @@ import { AnswerStream } from "@/registry/snap-cn/answer-stream";
 import { BlockWordmark } from "@/registry/snap-cn/block-wordmark";
 import { BloomLockup } from "@/registry/snap-cn/bloom-lockup";
 import { BrandWheel } from "@/registry/snap-cn/brand-wheel";
+import { BrushLettering } from "@/registry/snap-cn/brush-lettering";
 import { BuildCollage } from "@/registry/snap-cn/build-collage";
 import { ButtonPress } from "@/registry/snap-cn/button-press";
 import { CaptureReveal } from "@/registry/snap-cn/capture-reveal";
@@ -15,6 +16,7 @@ import { CardRail } from "@/registry/snap-cn/card-rail";
 import { ChannelThread } from "@/registry/snap-cn/channel-thread";
 import { ChatPublish } from "@/registry/snap-cn/chat-publish";
 import { CheckCycle } from "@/registry/snap-cn/check-cycle";
+import { ChromaTrail } from "@/registry/snap-cn/chroma-trail";
 import { ClickType } from "@/registry/snap-cn/click-type";
 import { CountGrid } from "@/registry/snap-cn/count-grid";
 import { CursorTrack } from "@/registry/snap-cn/cursor-track";
@@ -33,11 +35,13 @@ import { LogoCollapse } from "@/registry/snap-cn/logo-collapse";
 import { LogoDrift } from "@/registry/snap-cn/logo-drift";
 import { LogoFlicker } from "@/registry/snap-cn/logo-flicker";
 import { LogoOrb } from "@/registry/snap-cn/logo-orb";
+import { McpConnect } from "@/registry/snap-cn/mcp-connect";
 import { MoodboardReveal } from "@/registry/snap-cn/moodboard-reveal";
 import { OrbSwarm } from "@/registry/snap-cn/orb-swarm";
 import { OrbitGallery } from "@/registry/snap-cn/orbit-gallery";
 import { PhoneFrame } from "@/registry/snap-cn/phone-frame";
 import { PhoneStack } from "@/registry/snap-cn/phone-stack";
+import { PhotoCarousel } from "@/registry/snap-cn/photo-carousel";
 import { PortalIntro } from "@/registry/snap-cn/portal-intro";
 import { PromptCloseup } from "@/registry/snap-cn/prompt-closeup";
 import { PromptMark } from "@/registry/snap-cn/prompt-mark";
@@ -85,6 +89,22 @@ export interface RegistryEntry {
 }
 
 const registry: Record<string, RegistryEntry> = {
+  "mcp-connect": {
+    Component: McpConnect as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["mcp-connect"],
+  },
+  "brush-lettering": {
+    Component: BrushLettering as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["brush-lettering"],
+  },
+  "photo-carousel": {
+    Component: PhotoCarousel as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["photo-carousel"],
+  },
+  "chroma-trail": {
+    Component: ChromaTrail as React.ComponentType<Record<string, unknown>>,
+    config: CONFIGS["chroma-trail"],
+  },
   "logo-orb": {
     Component: LogoOrb as React.ComponentType<Record<string, unknown>>,
     config: CONFIGS["logo-orb"],

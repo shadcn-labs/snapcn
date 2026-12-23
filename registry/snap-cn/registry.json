@@ -1335,6 +1335,95 @@
           "target": "components/snap-cn/logo-orb/data.ts"
         }
       ]
+    },
+    {
+      "name": "chroma-trail",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/text/chroma-trail?ref=cli — 84 frames at 30fps. An opening title or tagline that needs colour and speed without leaving a clean page.",
+      "title": "Chroma Trail",
+      "description": "A line builds word by word, each word sliding into place with a smear of orange, yellow and pink ink trailing behind it, then parts down the middle. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "chroma-trail/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/chroma-trail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "photo-carousel",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/scenes/photo-carousel?ref=cli — 284 frames at 30fps. A product or brand story told in three or four captioned photos, or a background loop that never shows its seam.",
+      "title": "Photo Carousel",
+      "description": "A full-frame photo types its caption, shrinks into a strip of photos, and the strip whips from one captioned card to the next, then loops back to the start. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "photo-carousel/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/photo-carousel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "brush-lettering",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/text/brush-lettering?ref=cli — 60 frames at 30fps. A line said one word at a time with attitude: a manifesto, a hook, a punchline. Any words, any length.",
+      "title": "Brush Lettering",
+      "description": "Words painted by hand in brush ink, twelve drawings a second, each one half wiped and bent into the next. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "brush-lettering/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/brush-lettering/index.tsx"
+        },
+        {
+          "path": "brush-lettering/data.ts",
+          "type": "registry:component",
+          "target": "components/snap-cn/brush-lettering/data.ts"
+        }
+      ]
+    },
+    {
+      "name": "mcp-connect",
+      "type": "registry:component",
+      "docs": "Docs and props: https://snapcn.dev/docs/scenes/mcp-connect?ref=cli — 151 frames at 30fps. Announcing an MCP server, an integration, an API or a sign-in: name it, show where it goes, type it, press Connect.",
+      "title": "MCP Connect",
+      "description": "A title splits around your logo, a settings window tips up, the command types itself, and a cursor presses Connect. Measured frame by frame off a reference recording.",
+      "dependencies": [
+        "remotion",
+        "@remotion/google-fonts"
+      ],
+      "registryDependencies": [
+        "https://snapcn.dev/r/snap-cn-ui.json"
+      ],
+      "files": [
+        {
+          "path": "mcp-connect/index.tsx",
+          "type": "registry:component",
+          "target": "components/snap-cn/mcp-connect.tsx"
+        }
+      ]
     }
   ]
 }
