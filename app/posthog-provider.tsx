@@ -53,8 +53,8 @@ import {
  */
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // A partner's page is addressed by its secret, and a partner checking their
-    // sales is not a visitor. Nothing records either.
+    // An affiliate checking their sales is not a visitor, and the page has their
+    // bank details on it. Nothing records either.
     if (window.location.pathname.startsWith("/partners")) {
       disablePostHog();
       return;

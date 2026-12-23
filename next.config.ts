@@ -36,7 +36,10 @@ const nextConfig: NextConfig = {
   // is imported, so nothing traces them into the deployed function — without
   // this the route builds fine and 500s on every crawler.
   outputFileTracingIncludes: {
-    "/og/[[...slug]]": ["./app/og/fonts/*.ttf", "./public/logo/snapcn-white.png"],
+    "/og/[[...slug]]": [
+      "./app/og/fonts/*.ttf",
+      "./public/logo/snapcn-white.png",
+    ],
   },
   // PostHog's endpoints are sensitive to a trailing-slash redirect in front of
   // them; Next would otherwise rewrite `/ingest/e/` and then 308 it.
@@ -86,6 +89,7 @@ const nextConfig: NextConfig = {
       // The URL people guess from 21st.dev/mcp. The page lives in the docs
       // chrome, so this is the short link, not a second copy to index.
       { source: "/mcp", destination: "/docs/mcp", permanent: true },
+      { source: "/affiliate", destination: "/affiliates", permanent: true },
       // The blog moved 2026-09-24: the index to `/blogs`, each post to the root.
       { source: "/blog", destination: "/blogs", permanent: true },
       {

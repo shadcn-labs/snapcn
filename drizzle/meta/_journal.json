@@ -78,6 +78,13 @@
       "when": 1798013165628,
       "tag": "0010_partner_pay_to",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798034045984,
+      "tag": "0011_partner_self_serve",
+      "breakpoints": true
     }
   ]
 }

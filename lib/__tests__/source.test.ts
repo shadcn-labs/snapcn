@@ -4,8 +4,11 @@ import {
   attributionOf,
   FIRST_COOKIE,
   LAST_COOKIE,
+  REF_COOKIE,
+  refsOf,
   scrubEmail,
   sourceOf,
+  withRef,
 } from "../source";
 
 const HOME = "https://snapcn.dev/";
@@ -65,6 +68,18 @@ describe("sourceOf", () => {
   });
 });
 
+it("remembers the last affiliate links, newest first", () => {
+  expect(withRef(`${HOME}?ref=Acme`, undefined)).toBe("acme");
+  expect(withRef(`${HOME}?ref=zed`, "acme")).toBe("zed,acme");
+  expect(withRef(`${HOME}?ref=acme`, "zed%2Cacme")).toBe("acme,zed");
+  expect(withRef(`${HOME}?ref=dd`, "a1,b1,c1")).toBe("dd,a1,b1");
+  // Nobody's: our own buttons, a site, a campaign, no tag at all.
+  for (const query of ["?ref=nudge", "?ref=a.co", "?utm_source=acme", ""])
+    expect(withRef(`${HOME}${query}`, "acme"), query).toBeNull();
+  expect(refsOf('zed,<script>,"x",acme')).toEqual(["zed", "acme"]);
+  expect(refsOf("%")).toEqual([]);
+});
+
 it("survives cookies -> payment metadata -> webhook", () => {
   const jar = new Map([
     [
@@ -75,6 +90,7 @@ it("survives cookies -> payment metadata -> webhook", () => {
       LAST_COOKIE,
       { value: encodeURIComponent('{"source":"acme","campaign":"y"}') },
     ],
+    [REF_COOKIE, { value: "acme" }],
   ]);
   const metadata = attributionFrom(jar);
   expect(metadata).toEqual({
@@ -83,9 +99,13 @@ it("survives cookies -> payment metadata -> webhook", () => {
     first_seen: "2026-12-01",
     last_source: "acme",
     last_campaign: "y",
+    ref: "acme",
   });
+  // Who is owed for it is between Dodo and the partner's page, not a chart.
+  const { ref, ...charted } = metadata;
+  expect(ref).toBe("acme");
   expect(attributionOf({ ...metadata, user_id: "u", product: "p" })).toEqual(
-    metadata,
+    charted,
   );
   expect(attributionFrom(new Map([[FIRST_COOKIE, { value: "junk" }]]))).toEqual(
     {},

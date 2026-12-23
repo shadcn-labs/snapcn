@@ -56,7 +56,8 @@ export function HeaderActions() {
             <Button
               variant="outline"
               size="icon"
-              className="sm:hidden"
+              // Where the bar stops fitting every link: `NavDesktop` starts here.
+              className="min-[1100px]:hidden"
               aria-label="Open menu"
             />
           }

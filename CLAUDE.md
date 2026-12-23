@@ -45,8 +45,9 @@ not sent from `pnpm dev`.
 `lib/source.ts` is sale attribution: first and last touch in two 90-day cookies →
 Dodo metadata (`/api/checkout`) → `purchase_completed` (the Dodo webhook). A new
 on-site `?ref=` placement goes in its `PLACEMENTS`, or it reads as a source.
-Partners are paid from it: `/partners` (ours, `ADMIN_EMAILS`) and
-`/partners/<key>` (one partner's). Sales there are read from Dodo, never stored.
+Affiliates are paid from it, by their `?ref=` and nothing else: `/affiliates`
+(the pitch), `/partners` (theirs: join, link, sales, bank details) and
+`/partners/admin` (ours, `ADMIN_EMAILS`). Sales are read from Dodo, never stored.
 
 ## Two component tiers
 

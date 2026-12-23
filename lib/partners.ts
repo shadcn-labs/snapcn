@@ -1,6 +1,6 @@
 import { TIER_NAME, tierForProduct } from "@/lib/plans";
 import type { DodoPayment } from "@/lib/server/dodo";
-import { isTakenSource } from "@/lib/source";
+import { isTakenSource, REF_NAME } from "@/lib/source";
 
 /**
  * The partner deal: a share of net revenue on the first payment of every sale
@@ -18,27 +18,28 @@ export const PARTNER = {
   holdDays: 30,
   /** Day of the month we send what is ready; Dodo has paid us by then. */
   payDay: 10,
+  /** Dollars ready before we send any: a wire abroad costs too much for less. */
+  minPayout: 100,
 } as const;
 
 const DAY_MS = 86_400_000;
 
 /** A link name: what goes after `?ref=`. */
 export function isPartnerSlug(slug: string): boolean {
-  return /^[a-z0-9][a-z0-9_-]{1,39}$/.test(slug) && !isTakenSource(slug);
+  return REF_NAME.test(slug) && !isTakenSource(slug);
 }
 
 /**
- * The one partner a payment belongs to: the last link before it, else the
- * first ever. One, so two partners on the same buyer are never both paid.
+ * The one partner a payment belongs to: whoever's link was clicked last. One,
+ * so two partners on the same buyer are never both paid.
  */
 export function creditedTo(
   metadata: Record<string, unknown> | undefined,
   slugs: ReadonlySet<string>,
 ): string | null {
-  for (const source of [metadata?.last_source, metadata?.source]) {
-    if (typeof source === "string" && slugs.has(source)) return source;
-  }
-  return null;
+  const refs = metadata?.ref;
+  if (typeof refs !== "string") return null;
+  return refs.split(",").find((ref) => slugs.has(ref)) ?? null;
 }
 
 export type SaleStatus =
@@ -51,7 +52,7 @@ export type SaleStatus =
   | "disputed"
   /** Refunded, or a dispute lost: the money left. */
   | "reversed"
-  /** Bought with the partner's own address. */
+  /** Bought by the partner, by address or by account. */
   | "own";
 
 export type PartnerSale = {
@@ -87,14 +88,14 @@ export type Payout = {
 
 export function saleOf(
   payment: DodoPayment,
-  partner: { email: string; percent: number },
+  partner: { email: string; percent: number; userId?: string | null },
   payout: Payout | undefined,
   now: number = Date.now(),
 ): PartnerSale {
   const settled = settlementOf(payment);
   const payableAt = Date.parse(payment.created_at) + PARTNER.holdDays * DAY_MS;
   const tier = tierForProduct(payment.metadata?.product);
-  const status = statusOf(payment, partner.email, {
+  const status = statusOf(payment, partner, {
     paid: Boolean(payout),
     settled: Boolean(settled),
     held: payableAt > now,
@@ -127,12 +128,14 @@ export function saleOf(
 
 function statusOf(
   payment: DodoPayment,
-  partnerEmail: string,
+  partner: { email: string; userId?: string | null },
   { paid, settled, held }: { paid: boolean; settled: boolean; held: boolean },
 ): SaleStatus {
   if (paid) return "paid";
   const buyer = payment.customer?.email?.trim().toLowerCase();
-  if (buyer && buyer === partnerEmail.toLowerCase()) return "own";
+  if (buyer && buyer === partner.email.toLowerCase()) return "own";
+  if (partner.userId && payment.metadata?.user_id === partner.userId)
+    return "own";
   if (payment.refund_status === "full") return "reversed";
   const dispute = payment.dispute_status;
   if (dispute && !/won|cancelled/.test(dispute)) {
@@ -194,6 +197,19 @@ export function totalsOf(sales: PartnerSale[]): Totals {
   };
 }
 
+/**
+ * Whether what is ready is enough to send. Below it nothing is lost: the sales
+ * stay ready and count towards next month.
+ * ponytail: a euro counts as a dollar here; convert if we settle in anything
+ * further from one.
+ */
+export function reachesMinimum(sales: PartnerSale[]): boolean {
+  const ready = sales
+    .filter((s) => s.status === "payable")
+    .reduce((sum, s) => sum + (s.commission ?? 0), 0);
+  return ready >= PARTNER.minPayout * 100;
+}
+
 export function money(minor: number, currency: string): string {
   const format = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -202,6 +218,26 @@ export function money(minor: number, currency: string): string {
   });
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
   return format.format(minor / 10 ** digits);
+}
+
+/**
+ * What a sale at this list price pays, about: 35% after Dodo's 4% + 40¢ and
+ * the 1.5% a card from another country adds. Tax sits on top of our price and
+ * never enters. Only ever shown with a "~"; a real sale uses the real fee.
+ */
+export function estimate(priceCents: number): { net: number; earns: number } {
+  const net = priceCents - Math.round(priceCents * 0.055) - 40;
+  return { net, earns: Math.round((net * PARTNER.percent) / 100) };
+}
+
+/** Dollars from cents, with cents shown only when there are some: $279, $83.70. */
+export function usd(cents: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
 }
 
 export function countryName(code: string | null): string {

@@ -1,12 +1,15 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import type { Bank } from "@/lib/bank";
 import { partnerPayouts, partners } from "@/lib/db/schema";
 import {
   countryName,
   creditedTo,
   money,
+  PARTNER,
   type PartnerSale,
   saleOf,
+  totalsOf,
 } from "@/lib/partners";
 import { getDb } from "@/lib/server/db";
 import {
@@ -15,7 +18,13 @@ import {
   listPaidPayments,
   snapcnBrand,
 } from "@/lib/server/dodo";
-import { partnerSaleEmail, sendEmail } from "@/lib/server/email";
+import {
+  partnerBankEmail,
+  partnerPaidEmail,
+  partnerSaleEmail,
+  partnerWelcomeEmail,
+  sendEmail,
+} from "@/lib/server/email";
 
 export type Partner = typeof partners.$inferSelect;
 
@@ -26,6 +35,7 @@ export async function listPartners(): Promise<Partner[]> {
   return getDb()
     .select()
     .from(partners)
+    .where(isNull(partners.removedAt))
     .orderBy(asc(partners.createdAt), asc(partners.slug));
 }
 
@@ -35,9 +45,90 @@ export async function partnerByKey(key: string): Promise<Partner | null> {
   const [row] = await getDb()
     .select()
     .from(partners)
-    .where(eq(partners.key, key))
+    .where(and(eq(partners.key, key), isNull(partners.removedAt)))
     .limit(1);
   return row ?? null;
+}
+
+type Member = { id: string; email: string; name?: string | null };
+
+/**
+ * The partner behind a signed-in account, removed ones included. Somebody we
+ * added by email becomes theirs the first time they sign in with it; every
+ * sign-in we offer proves the address (`auth.ts`).
+ */
+export async function partnerOf(user: Member): Promise<Partner | null> {
+  const db = getDb();
+  const [mine] = await db
+    .select()
+    .from(partners)
+    .where(eq(partners.userId, user.id))
+    .limit(1);
+  if (mine) return mine;
+  const invited = db
+    .select({ slug: partners.slug })
+    .from(partners)
+    .where(
+      and(
+        isNull(partners.userId),
+        eq(sql`lower(${partners.email})`, user.email.toLowerCase()),
+      ),
+    )
+    .orderBy(asc(partners.createdAt))
+    .limit(1);
+  const [claimed] = await db
+    .update(partners)
+    .set({ userId: user.id })
+    .where(inArray(partners.slug, invited))
+    .returning();
+  return claimed ?? null;
+}
+
+/** Signs an account up under a link name. Null when the name is taken. */
+export async function joinPartners(
+  user: Member,
+  { name, slug }: { name: string; slug: string },
+): Promise<Partner | null> {
+  const existing = await partnerOf(user);
+  if (existing) return existing;
+  // No conflict target: the name and the account are both unique, and a double
+  // click trips the second.
+  const [added] = await getDb()
+    .insert(partners)
+    .values({
+      slug,
+      name,
+      email: user.email.toLowerCase(),
+      userId: user.id,
+      percent: PARTNER.percent,
+    })
+    .onConflictDoNothing()
+    .returning();
+  if (!added) return partnerOf(user);
+  await sendEmail(partnerWelcomeEmail(added));
+  return added;
+}
+
+/**
+ * Saves where to send a partner's money. Mailed to them each time: if somebody
+ * else is in their account, this is how they find out before the 10th.
+ */
+export async function saveBank(partner: Partner, bank: Bank): Promise<void> {
+  await getDb()
+    .update(partners)
+    .set({ payTo: bank })
+    .where(eq(partners.slug, partner.slug));
+  await sendEmail(partnerBankEmail(partner, bank));
+}
+
+/** Their link stops earning and unpaid sales go. What was paid stays on record. */
+export async function removePartner(slug: string): Promise<boolean> {
+  const rows = await getDb()
+    .update(partners)
+    .set({ removedAt: new Date() })
+    .where(and(eq(partners.slug, slug), isNull(partners.removedAt)))
+    .returning({ slug: partners.slug });
+  return rows.length > 0;
 }
 
 /**
@@ -165,7 +256,18 @@ export async function recordPayout(
     .onConflictDoNothing()
     .returning({ id: partnerPayouts.paymentId });
   const ids = new Set(recorded.map((r) => r.id));
-  return due.filter((s) => ids.has(s.paymentId));
+  const paid = due.filter((s) => ids.has(s.paymentId));
+  const partner = (await listPartners()).find((p) => p.slug === slug);
+  if (partner && paid.length > 0)
+    await sendEmail(
+      partnerPaidEmail(partner, {
+        // `due` was read before the row existed, so its status is still old.
+        amount: totalsOf(paid.map((s) => ({ ...s, status: "paid" }))).paid,
+        sales: paid.length,
+        reference,
+      }),
+    );
+  return paid;
 }
 
 /**
@@ -178,8 +280,7 @@ export async function tellPartner(
 ): Promise<void> {
   try {
     const payment = data as unknown as DodoPayment;
-    const { source, last_source } = payment.metadata ?? {};
-    if (!source && !last_source) return;
+    if (!payment.metadata?.ref) return;
     if (!earns(payment)) return;
 
     const all = await listPartners();

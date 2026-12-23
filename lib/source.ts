@@ -14,6 +14,8 @@ export const PROD_HOST = "snapcn.dev";
 export const FIRST_COOKIE = "x_src";
 export const LAST_COOKIE = "x_last";
 export const NOTRACK_COOKIE = "x_notrack";
+/** The last few `?ref=` names, newest first, comma-separated. See `refsOf`. */
+export const REF_COOKIE = "x_ref";
 
 const DAY = 86_400;
 const MAX = 120;
@@ -91,8 +93,9 @@ export function isTakenSource(name: string): boolean {
     PLACEMENTS.has(name) ||
     ALIASES.has(name) ||
     HOSTS.some(([, source]) => source === name) ||
-    ["google", "direct", "welcome"].includes(name) ||
-    /^cli(-|$)/.test(name)
+    ["google", "direct", "welcome", "banner", "snapcn"].includes(name) ||
+    // Links we ship in the CLI, the skills, the templates and Studio.
+    /^(cli|skill|template|studio)s?([-_]|$)/.test(name)
   );
 }
 
@@ -135,6 +138,40 @@ export function sourceOf(
     landing: url.pathname.slice(0, MAX),
     at: now.toISOString().slice(0, 10),
   };
+}
+
+/** What a partner's link name may look like (`lib/partners.ts`). */
+export const REF_NAME = /^[a-z0-9][a-z0-9_-]{1,39}$/;
+
+/**
+ * The links that could be a partner's, newest first. Kept apart from the two
+ * touches because partners are paid by it: a visit from Google next week must
+ * not take the sale off them, and anyone may join and pick a name, so a
+ * `utm_source` of the same name must not hand them one. A few and not one: the
+ * browser cannot tell a partner's `?ref=` from a directory's, the server can.
+ */
+export function refsOf(cookie: string | undefined): string[] {
+  let raw = cookie ?? "";
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    // not encoded, or not ours: the filter below decides
+  }
+  return raw
+    .split(",")
+    .filter((name) => REF_NAME.test(name))
+    .slice(0, 3);
+}
+
+/** The cookie after this visit, or null when its URL names nobody. Pure. */
+export function withRef(
+  href: string,
+  cookie: string | undefined,
+): string | null {
+  const name = new URL(href).searchParams.get("ref")?.trim().toLowerCase();
+  if (!name || !REF_NAME.test(name) || isTakenSource(name)) return null;
+  const before = refsOf(cookie).filter((n) => n !== name);
+  return [name, ...before].slice(0, 3).join(",");
 }
 
 type Jar = { get(name: string): { value: string } | undefined };
@@ -188,6 +225,7 @@ export function attributionFrom(jar: Jar): Record<string, string> {
     last_medium: last.medium,
     last_campaign: last.campaign,
     last_content: last.content,
+    ref: refsOf(jar.get(REF_COOKIE)?.value).join(","),
   });
 }
 
@@ -235,6 +273,8 @@ function setCookie(name: string, value: string, days: number): void {
 
 /** Once per full page load, before analytics and whether or not it runs. */
 export function rememberSource(): void {
+  const refs = withRef(window.location.href, browserJar.get(REF_COOKIE)?.value);
+  if (refs) setCookie(REF_COOKIE, refs, 90);
   let touch = sourceOf(window.location.href, document.referrer);
   // GitHub is a source and a sign-in button. Coming back from it to a tab that
   // was already here is the button, and must not replace the real last touch

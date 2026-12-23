@@ -5,6 +5,7 @@ import {
   isPartnerSlug,
   money,
   type Payout,
+  reachesMinimum,
   saleOf,
   totalsOf,
 } from "../partners";
@@ -20,7 +21,7 @@ const payment = (extra: Partial<DodoPayment> = {}): DodoPayment => ({
   status: "succeeded",
   created_at: "2026-12-24T00:00:00Z",
   customer: { email: "buyer@example.com" },
-  metadata: { product: "everything_annual", source: "acme" },
+  metadata: { product: "everything_annual", ref: "acme" },
   total_amount: 554482,
   currency: "INR",
   settlement_amount: 5559,
@@ -70,6 +71,17 @@ describe("saleOf", () => {
     }
   });
 
+  it("knows a partner's own purchase by account, whatever address it used", () => {
+    const own = payment({ metadata: { product: "lifetime", user_id: "u1" } });
+    expect(
+      saleOf(own, { ...partner, userId: "u1" }, undefined, NOW),
+    ).toMatchObject({ status: "own", commission: 0 });
+    // Not joined to an account: two missing ids are not a match.
+    expect(
+      saleOf(payment(), { ...partner, userId: null }, undefined, NOW).status,
+    ).toBe("payable");
+  });
+
   it("waits out an open dispute and pays a won one", () => {
     expect(sale({ dispute_status: "dispute_opened" }).status).toBe("disputed");
     expect(sale({ dispute_status: "dispute_won" }).status).toBe("payable");
@@ -98,12 +110,15 @@ describe("saleOf", () => {
   });
 });
 
-it("credits one partner per sale: the last link, else the first", () => {
+it("credits one partner per sale: the last affiliate link clicked", () => {
   const slugs = new Set(["acme", "zed"]);
   const credited = (m?: Record<string, unknown>) => creditedTo(m, slugs);
-  expect(credited({ source: "acme", last_source: "zed" })).toBe("zed");
-  expect(credited({ source: "acme", last_source: "google" })).toBe("acme");
-  expect(credited({ source: "x", last_source: "google" })).toBeNull();
+  expect(credited({ ref: "zed,acme" })).toBe("zed");
+  // A directory's own ?ref= after theirs, or a visit from Google, changes nothing.
+  expect(credited({ ref: "uxdudu,acme", last_source: "google" })).toBe("acme");
+  expect(credited({ ref: "uxdudu" })).toBeNull();
+  // Anyone can join as "acme"; a campaign tagged that is still not theirs.
+  expect(credited({ source: "acme", last_source: "acme" })).toBeNull();
   expect(credited(undefined)).toBeNull();
 });
 
@@ -127,9 +142,22 @@ it("refuses a link name that already means something", () => {
     "tw",
     "cli",
     "nudge",
+    "banner",
+    "skill-demo",
     "a.co",
     "A",
     "",
   ])
     expect(isPartnerSlug(name), name).toBe(false);
+});
+
+it("sends nothing under the minimum, and counts only what is ready", () => {
+  const sale = (commission: number, status = "payable") =>
+    ({ commission, status, currency: "USD" }) as Parameters<
+      typeof reachesMinimum
+    >[0][number];
+  expect(reachesMinimum([sale(6637)])).toBe(false);
+  expect(reachesMinimum([sale(6637), sale(9999, "holding")])).toBe(false);
+  // Last month's carried-over sale and this month's together.
+  expect(reachesMinimum([sale(6637), sale(3363)])).toBe(true);
 });

@@ -30,6 +30,7 @@ export type RateLimitBucket =
   | "checkout"
   | "subscribe"
   | "apiKey"
+  | "partner"
   | "studio"
   | "studioGuest";
 
@@ -42,6 +43,7 @@ const ENV_PREFIX: Record<RateLimitBucket, string> = {
   checkout: "CHECKOUT",
   subscribe: "SUBSCRIBE",
   apiKey: "API_KEY",
+  partner: "PARTNER",
   studio: "STUDIO",
   studioGuest: "STUDIO_GUEST",
 };
@@ -68,6 +70,9 @@ const DEFAULT_LIMIT: Record<RateLimitBucket, number> = {
   // Creating and deleting keys on the account page. A person does this a few
   // times, once; a loop minting and deleting keys is the only thing this stops.
   apiKey: 10,
+  // Joining the affiliate programme and saving bank details, both of which mail
+  // the person doing it. Enough for a few typos in an IBAN.
+  partner: 10,
   // One prompt is an LLM call that can run several tool steps — the priciest
   // request the site serves. Six a minute is a person iterating fast.
   studio: 6,

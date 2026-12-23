@@ -215,6 +215,7 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/docs/video-editor", label: "Video Editor" },
   { href: "/docs/mcp", label: "MCP" },
   { href: "/docs/pricing", label: "Pricing" },
+  { href: "/affiliates", label: "Affiliates" },
   { href: "/docs", label: "Docs" },
 ];
 
@@ -319,6 +320,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { href: "/docs/pricing", label: "Pricing" },
       { href: "/docs/video-editor", label: "Video editor" },
       { href: "/docs/templates", label: "Templates" },
+      { href: "/affiliates", label: "Affiliates" },
     ],
   },
   {
