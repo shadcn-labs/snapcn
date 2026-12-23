@@ -1,6 +1,8 @@
 import "server-only";
 import { PRO_ITEMS } from "@/config/catalogue";
 import { X_URL } from "@/config/site";
+import { type Bank, maskAccount } from "@/lib/bank";
+import { PARTNER } from "@/lib/partners";
 import { PRO_SAMPLE } from "@/lib/plans";
 import { isSuppressed } from "@/lib/server/suppression";
 
@@ -838,53 +840,116 @@ For help, reply to this email or write to ${SUPPORT}.
   };
 }
 
+type PartnerTo = { name: string; email: string; slug: string };
+
+/** Every mail to a partner is a few facts and the way to their page. */
+function partnerMail(
+  partner: PartnerTo,
+  {
+    subject,
+    heading = subject,
+    lead,
+    rows,
+    note = `Sign in with ${partner.email} to see your page.`,
+  }: {
+    subject: string;
+    heading?: string;
+    lead: string;
+    rows: [label: string, value: string][];
+    note?: string;
+  },
+): Email {
+  const url = `${SITE}/partners`;
+  return {
+    to: partner.email,
+    subject,
+    reply_to: SUPPORT,
+    text: `Hi ${partner.name},
+
+${lead}
+
+${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}
+
+Your page: ${url}
+
+${note} For help, reply to this email or write to ${SUPPORT}.
+
+— Sri`,
+    html: accountShell({
+      preheader: esc(lead),
+      greeting: `Hi ${esc(partner.name)},`,
+      heading: esc(heading),
+      lead: esc(lead),
+      rows: rows.map(([label, value]) => [label, esc(value)]),
+      cta: { label: "Open your page", href: url },
+      note: esc(note),
+    }),
+  };
+}
+
+export function partnerWelcomeEmail(partner: PartnerTo): Email {
+  return partnerMail(partner, {
+    subject: "Your snapcn affiliate link",
+    lead: `You earn ${PARTNER.percent}% of net on every sale from your link. Share it anywhere, then add your bank details so we can pay you.`,
+    rows: [
+      ["Your link", `${SITE}/?ref=${partner.slug}`],
+      [
+        "Paid on",
+        `The ${PARTNER.payDay}th of each month, from $${PARTNER.minPayout}`,
+      ],
+    ],
+  });
+}
+
 /**
  * A partner's sale, the moment the payment lands. The page it links to reads
  * the same payment from Dodo, so the mail is a nudge and the page is the proof.
  */
 export function partnerSaleEmail(
-  partner: { name: string; email: string; key: string },
+  partner: PartnerTo,
   sale: { plan: string; country: string; earns: string; own: boolean },
 ): Email {
-  const url = `${SITE}/partners/${partner.key}`;
-  const lead = sale.own
-    ? "Your link works: this purchase was matched to you. It used your own email address, so it earns no commission."
-    : `Someone bought snapcn ${sale.plan} through your link.`;
-  const text = `Hi ${partner.name},
-
-${lead}
-
-Plan: ${sale.plan}
-Country: ${sale.country}
-You earn: ${sale.earns}
-
-See the full breakdown: ${url}
-
-That link is private to you. For help, reply to this email or write to ${SUPPORT}.
-
-— Sri`;
-
-  return {
-    to: partner.email,
+  return partnerMail(partner, {
     subject: sale.own
-      ? "Your snapcn partner link works"
+      ? "Your snapcn affiliate link works"
       : `You made a sale: snapcn ${sale.plan}`,
-    reply_to: SUPPORT,
-    text,
-    html: accountShell({
-      preheader: `${sale.plan}, ${sale.country}. You earn: ${sale.earns}`,
-      greeting: `Hi ${esc(partner.name)},`,
-      heading: sale.own ? "Your link works" : "You made a sale",
-      lead: esc(lead),
-      rows: [
-        ["Plan", esc(sale.plan)],
-        ["Country", esc(sale.country)],
-        ["You earn", esc(sale.earns)],
-      ],
-      cta: { label: "See the breakdown", href: url },
-      note: "This link is private to you: anyone who has it can see your sales.",
-    }),
-  };
+    heading: sale.own ? "Your link works" : "You made a sale",
+    lead: sale.own
+      ? "This purchase was matched to you. It was your own, so it earns no commission."
+      : `Someone bought snapcn ${sale.plan} through your link.`,
+    rows: [
+      ["Plan", sale.plan],
+      ["Country", sale.country],
+      ["You earn", sale.earns],
+    ],
+  });
+}
+
+export function partnerPaidEmail(
+  partner: PartnerTo,
+  paid: { amount: string; sales: number; reference: string },
+): Email {
+  return partnerMail(partner, {
+    subject: `We sent you ${paid.amount}`,
+    lead: `Your snapcn commission for ${paid.sales === 1 ? "1 sale" : `${paid.sales} sales`} is on its way. A bank transfer abroad can take a few working days.`,
+    rows: [
+      ["Amount", paid.amount],
+      ["Reference", paid.reference],
+    ],
+  });
+}
+
+/** No more of the account than its last digits: mail is not the place. */
+export function partnerBankEmail(partner: PartnerTo, bank: Bank): Email {
+  return partnerMail(partner, {
+    subject: "Your snapcn bank details were saved",
+    lead: "This is where we'll send your commission.",
+    rows: [
+      ["Bank", bank.values.bankName],
+      ["Account", maskAccount(bank.values.account)],
+    ],
+    note: `If this wasn't you, reply to this email before the ${PARTNER.payDay}th.`,
+  });
 }
 
 /**

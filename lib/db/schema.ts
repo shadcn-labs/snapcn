@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
+import type { Bank } from "@/lib/bank";
 
 /**
  * The app's database schema. The first four tables are the standard Auth.js
@@ -474,18 +475,22 @@ export const partners = pgTable("partner", {
   /** Told about each sale, and the address that marks a purchase as their own. */
   email: text("email").notNull(),
   /**
-   * Where their money goes: a Wise or PayPal email, or bank details. Free text,
-   * because we send by hand and the provider is not chosen. Only we set it — a
-   * partner's page opens on its link alone, and a leaked link must not be able
-   * to redirect a payout.
+   * The account that opens their page and sets their bank details. Null for
+   * somebody we added by hand, until they first sign in with `email`.
    */
-  payTo: text("pay_to"),
+  userId: text("user_id")
+    .unique()
+    .references(() => users.id, { onDelete: "set null" }),
+  /** Where their money goes. Set only by them, signed in; read only by us. */
+  payTo: jsonb("pay_to").$type<Bank>(),
+  /** Taken out of the programme: earns nothing, and the name stays taken. */
+  removedAt: timestamp("removed_at", { withTimezone: true }),
   /** On the row, so changing the default never changes a deal already made. */
   percent: integer("percent").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}).enableRLS();
 
 /**
  * One row per sale paid out. Keyed by the payment, so no sale can be paid
@@ -507,4 +512,4 @@ export const partnerPayouts = pgTable(
     paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("partner_payout_partner_idx").on(t.partnerSlug)],
-);
+).enableRLS();

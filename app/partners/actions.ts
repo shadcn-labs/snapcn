@@ -1,12 +1,21 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { auth } from "@/auth";
+import { readBank } from "@/lib/bank";
 import { partners } from "@/lib/db/schema";
 import { isPartnerSlug, PARTNER, totalsOf } from "@/lib/partners";
 import { isAdmin } from "@/lib/server/admin";
 import { getDb } from "@/lib/server/db";
-import { recordPayout } from "@/lib/server/partners";
+import { partnerWelcomeEmail, sendEmail } from "@/lib/server/email";
+import {
+  joinPartners,
+  partnerOf,
+  recordPayout,
+  removePartner,
+  saveBank,
+} from "@/lib/server/partners";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 
 /** `values` comes back on a failure so a rejected form keeps what was typed. */
 export type FormState = {
@@ -14,6 +23,9 @@ export type FormState = {
   done?: string;
   values?: Record<string, string>;
 };
+
+const BAD_SLUG =
+  "Use 2–40 letters, numbers, - or _ for the link name. Site names like x or github are reserved.";
 
 const text = (form: FormData, name: string) =>
   String(form.get(name) ?? "").trim();
@@ -35,12 +47,8 @@ export async function addPartner(
   if (!values.name) return { error: "Add their name.", values };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
     return { error: "That email doesn't look right.", values };
-  if (!isPartnerSlug(values.slug))
-    return {
-      error:
-        "The link name needs 2–40 letters, numbers, - or _, and can't be a site like x or github.",
-      values,
-    };
+  if (!isPartnerSlug(values.slug)) return { error: BAD_SLUG, values };
+  let emailed = false;
   try {
     const added = await getDb()
       .insert(partners)
@@ -48,35 +56,93 @@ export async function addPartner(
       .onConflictDoNothing()
       .returning();
     if (added.length === 0)
-      return { error: `"${values.slug}" is already a partner.`, values };
+      return { error: `"${values.slug}" is taken.`, values };
+    emailed = await sendEmail(partnerWelcomeEmail(added[0]));
   } catch (err) {
     console.error("[partners] add failed:", err);
     return { error: "Couldn't save that. Try again.", values };
   }
-  revalidatePath("/partners");
-  return { done: `${values.name} added. Send them both links below.` };
+  revalidatePath("/partners/admin");
+  return {
+    done: emailed
+      ? `${values.name} added. We emailed them their link.`
+      : `${values.name} added, but the email didn't go out. Send them the link below.`,
+  };
 }
 
-export async function savePayTo(
-  _: FormState,
-  form: FormData,
-): Promise<FormState> {
-  if (!(await isAdmin())) return { error: "Not allowed." };
-  const payTo = text(form, "payTo").slice(0, 300);
-  const values = { payTo };
+/** The signed-in partner's own actions take no id: whose page it is, is the session's to say. */
+async function member() {
+  const user = (await auth().catch(() => null))?.user;
+  return user?.id && user.email
+    ? { id: user.id, email: user.email, name: user.name }
+    : null;
+}
+
+const SIGNED_OUT = "You've been signed out. Sign in again to continue.";
+const TOO_FAST = "That's a lot of tries. Wait a minute and try again.";
+
+export async function join(_: FormState, form: FormData): Promise<FormState> {
+  const values = {
+    name: text(form, "name").slice(0, 80),
+    slug: text(form, "slug").toLowerCase(),
+  };
+  const user = await member();
+  if (!user) return { error: SIGNED_OUT, values };
+  if (!checkRateLimit(user.id, "partner")) return { error: TOO_FAST, values };
+  if (!values.name) return { error: "Add your name.", values };
+  if (!isPartnerSlug(values.slug)) return { error: BAD_SLUG, values };
   try {
-    const saved = await getDb()
-      .update(partners)
-      .set({ payTo: payTo || null })
-      .where(eq(partners.slug, text(form, "slug")))
-      .returning({ slug: partners.slug });
-    if (saved.length === 0) return { error: "No such partner.", values };
+    if (!(await joinPartners(user, values)))
+      return { error: `"${values.slug}" is taken. Try another.`, values };
   } catch (err) {
-    console.error("[partners] pay-to failed:", err);
+    console.error("[partners] join failed:", err);
     return { error: "Couldn't save that. Try again.", values };
   }
   revalidatePath("/partners");
-  return { done: payTo ? "Saved." : "Removed.", values };
+  return { done: "You're in." };
+}
+
+export async function setBank(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await member();
+  if (!user) return { error: SIGNED_OUT };
+  if (!checkRateLimit(user.id, "partner")) return { error: TOO_FAST };
+  // The form ran the same check, so an error here is somebody else's form.
+  const read = readBank(
+    Object.fromEntries(
+      [...form].flatMap(([name, value]) =>
+        typeof value === "string" ? [[name, value.slice(0, 200)]] : [],
+      ),
+    ),
+  );
+  if ("errors" in read) return { error: Object.values(read.errors)[0] };
+  try {
+    const partner = await partnerOf(user);
+    if (!partner || partner.removedAt)
+      return { error: "This affiliate account is closed." };
+    await saveBank(partner, read.bank);
+  } catch (err) {
+    // Never the details themselves: a log is not the place for them.
+    console.error("[partners] bank details not saved:", err);
+    return { error: "Couldn't save that. Try again." };
+  }
+  revalidatePath("/partners");
+  return { done: "Saved." };
+}
+
+export async function remove(_: FormState, form: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return { error: "Not allowed." };
+  try {
+    if (!(await removePartner(text(form, "slug"))))
+      return { error: "Already removed. Reload the page." };
+  } catch (err) {
+    console.error("[partners] remove failed:", err);
+    return { error: "Couldn't remove them. Try again." };
+  }
+  revalidatePath("/partners/admin");
+  return { done: "Removed." };
 }
 
 export async function markPaid(
@@ -96,7 +162,7 @@ export async function markPaid(
     );
     if (paid.length === 0)
       return { error: "Nothing to pay any more. Reload the page.", values };
-    revalidatePath("/partners");
+    revalidatePath("/partners/admin");
     const total = totalsOf(paid.map((s) => ({ ...s, status: "paid" }))).paid;
     return { done: `Recorded ${total}.` };
   } catch (err) {
