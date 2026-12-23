@@ -1,0 +1,67 @@
+---
+title: Brush Lettering
+description: Words painted by hand in brush ink, twelve drawings a second, each one half wiped and bent into the next
+---
+
+<ComponentPreview name="brush-lettering" />
+
+## Installation
+
+<InstallBlock name="brush-lettering" />
+
+## Component code
+
+The exact files `shadcn add` copies into your project.
+
+<ComponentSource name="brush-lettering" />
+
+## Usage
+
+60 frames at 30fps. A line said one word at a time, in the look of stop-motion ink on paper: dabs grow into strokes, every drawing is painted again from scratch, and each word is wiped and bent into the next. Type any words. Letters, digits, punctuation and accents are drawn with the brush; words in other scripts are set in a heavy system face and inked the same way.
+
+```tsx
+import {
+  BrushLettering,
+  brushLetteringFrames,
+} from "@/components/snap-cn/brush-lettering";
+
+const line = {
+  words: "SHIP IT BEFORE LUNCH...",
+  hold: "3,2,1",
+};
+
+export const Beat = () => <BrushLettering {...line} />;
+
+// durationInFrames={brushLetteringFrames(line, 30)}
+```
+
+Dots at the end of the last word land one drawing at a time. The scene ends on that word. Pass an `answer` to have it shrink away and two small red words reply, and an array of `words` to keep a phrase together. The ink and the page come from your `SnapCnTheme`; `background="transparent"` lays the lettering over footage.
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "words", type: "string | string[]", default: '"THEY SAY CODE CAN\'T DANCE..."', description: "Painted one after another. Split on spaces; an array keeps phrases together" },
+    { name: "answer", type: "string", default: '""', description: "Two small words that reply after the last one. None by default" },
+    { name: "color", type: "string", default: "theme foreground", description: "Ink" },
+    { name: "answerColor", type: "string", default: "brick red", description: "Ink of the answer" },
+    { name: "background", type: "string", default: "theme background", description: 'Any CSS background, or "transparent"' },
+    { name: "size", type: "number", default: "243", description: "Letter height, px on a 1280 stage. Long words shrink to fit" },
+    { name: "answerSize", type: "number", default: "65", description: "Letter height of the answer" },
+    { name: "spread", type: "number", default: "1", description: "The answer's two words: 1 is out by the edges, 0 side by side" },
+    { name: "brush", type: "number", default: "0.195", description: "Brush width, in letter heights" },
+    { name: "spacing", type: "number", default: "0", description: "Extra room between letters, in letter heights" },
+    { name: "dryness", type: "number", default: "1", description: "Dry patches, flecks and fading ends. 0 is solid ink" },
+    { name: "boil", type: "number", default: "1", description: "How much each drawing differs from the last. 0 holds still" },
+    { name: "bounce", type: "number", default: "1", description: "How unevenly the letters sit and size up" },
+    { name: "rate", type: "number", default: "12", description: "Drawings a second, at any frame rate" },
+    { name: "hold", type: "number | string | number[]", default: '"2,2,1"', description: "Drawings each word stays. One per word; the last repeats" },
+    { name: "tweens", type: "number | string | number[]", default: "2", description: "Drawings between one word and the next, the same way" },
+    { name: "rest", type: "number", default: "8", description: "Drawings the last word stays" },
+    { name: "tail", type: "number", default: "14", description: "Drawings the finished answer stays" },
+    { name: "seed", type: "number", default: "1", description: "Another take of the same words" },
+    { name: "speed", type: "number", default: "1", description: "Playback rate" },
+    { name: "theme", type: "Partial<SnapCnTheme>", default: "undefined", description: "Theme overrides" },
+    { name: "mode", type: '"light" | "dark"', default: '"light"', description: "Palette the ink and page come from" },
+  ]}
+/>
