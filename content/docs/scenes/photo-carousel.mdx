@@ -1,0 +1,96 @@
+---
+title: Photo Carousel
+description: A full-frame photo types its caption, shrinks into a strip of photos, and the strip whips from one captioned card to the next, then loops back to the start
+---
+
+<ComponentPreview name="photo-carousel" />
+
+## Installation
+
+<InstallBlock name="photo-carousel" />
+
+## Component code
+
+The exact file `shadcn add` copies into your project.
+
+<ComponentSource name="photo-carousel" />
+
+## Usage
+
+Give it a list of cards. The first is the opening photo. Every other card with a `caption` is a
+stop, and cards without one are the photos that rush past in between. Add as many as you like:
+the strip is a ring, so the last pan lands on the opening photo, which grows back to full frame
+and meets the first frame of the video.
+
+`photoCarouselFrames` tells you how long one lap is, so the loop closes exactly. A longer
+composition goes round again.
+
+```tsx
+// src/Root.tsx
+import { Composition, staticFile } from "remotion";
+import {
+  PhotoCarousel,
+  photoCarouselFrames,
+} from "@/components/snap-cn/photo-carousel";
+
+const cards = [
+  { src: staticFile("desk.jpg"), caption: "Get paid" },
+  staticFile("1.jpg"),
+  staticFile("2.jpg"),
+  { src: staticFile("team.jpg"), caption: "Your team", focus: "50% 30%" },
+  staticFile("3.jpg"),
+  staticFile("4.jpg"),
+  { src: staticFile("shop.mp4"), caption: "Your shop" },
+  staticFile("5.jpg"),
+];
+
+export const RemotionRoot = () => (
+  <Composition
+    id="PhotoCarousel"
+    component={() => <PhotoCarousel cards={cards} />}
+    durationInFrames={photoCarouselFrames({ cards })}
+    fps={30}
+    width={1920}
+    height={1080}
+  />
+);
+```
+
+Cards take images or video, as a root-relative `/…` path or an `http(s)` URL. Video plays muted
+from the start of the composition, so pass clips at least that long. White captions need a photo
+with some depth behind them; `shade` darkens captioned photos when yours are bright. Set
+`loop={false}` to end on the last caption.
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "cards", type: "(string | PhotoCard)[]", default: "15 stock photos", description: "The strip, in order. A PhotoCard is { src, caption?, width?, height?, focus?, y? }" },
+    { name: "photo", type: "string", description: "Swaps the opening photo and leaves the rest alone" },
+    { name: "captions", type: "string | string[]", description: "New copy for the captioned cards, in order. \"One | Two\" works too" },
+    { name: "captionColor", type: "string", default: "\"#ffffff\"", description: "Caption colour" },
+    { name: "openerSize", type: "number", default: "53", description: "Opening caption size, px on a 1280 stage" },
+    { name: "captionSize", type: "number", default: "90", description: "Card caption size, px on a 1280 stage" },
+    { name: "fontFamily", type: "string", default: "Inter", description: "A registry face, or a CSS family you have loaded" },
+    { name: "fontWeight", type: "number", default: "400", description: "Caption weight" },
+    { name: "tracking", type: "number", default: "0.01", description: "Letter spacing, em" },
+    { name: "shade", type: "number", default: "0", description: "Darkens captioned photos, 0 to 1" },
+    { name: "hold", type: "number", default: "55", description: "Frames the opening photo fills the frame. Grows for long captions" },
+    { name: "stagger", type: "number", default: "2.4", description: "Frames between characters of the opening caption" },
+    { name: "pan", type: "number", default: "55", description: "Frames from one stop to the next" },
+    { name: "dwell", type: "number", default: "0", description: "Extra frames to rest on each stop" },
+    { name: "direction", type: "\"left\" | \"right\"", default: "\"left\"", description: "Which way the strip travels" },
+    { name: "loop", type: "boolean", default: "true", description: "Return to the opening photo and start again" },
+    { name: "anchor", type: "number", default: "0.4645", description: "Where a stop rests across the frame, 0 to 1" },
+    { name: "cardScale", type: "number", default: "1", description: "Size of every card" },
+    { name: "gap", type: "number", default: "0", description: "Space between cards, px" },
+    { name: "radius", type: "number", default: "0", description: "Corner radius, px" },
+    { name: "scatter", type: "number", default: "1", description: "How far off their marks the first neighbours arrive" },
+    { name: "push", type: "number", default: "1", description: "Slow zoom into captioned photos" },
+    { name: "motionBlur", type: "number", default: "1", description: "0 is none, 1 is a 180 degree shutter" },
+    { name: "background", type: "string", default: "theme wash", description: "A colour, a CSS gradient or \"transparent\"" },
+    { name: "speed", type: "number", default: "1", description: "Playback rate" },
+    { name: "theme", type: "Partial<SnapCnTheme>", description: "Page colours" },
+    { name: "mode", type: "\"light\" | \"dark\"", description: "Page colours" },
+  ]}
+/>

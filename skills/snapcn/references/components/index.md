@@ -124,6 +124,10 @@ or fetch `https://snapcn.dev/docs/<category>/<name>.md`.
 | `prompt-montage` | Showing range — several use-cases in a few seconds. Each shot is a prompt plus cards. | One prompt that needs time — use `build-collage`. | 106f | playful |
 | `share-swap` | A feature line that escalates (“with teammates” → “with the world”) and lands on an icon. | Long sentences; it wants a short lead and endings. | 107f | clean |
 | `logo-orb` | The end card: mark pops, name arrives, lockup holds. `mark` takes the built-in orb, the snapcn mark or your image. | Long names; it reads best at one or two words. | 121f | premium |
+| `chroma-trail` | An opening title or tagline that needs colour and speed without leaving a clean page. | Paragraphs — past two lines the smears stop reading as one gesture. | 84f | playful |
+| `photo-carousel` | A product or brand story told in three or four captioned photos, or a background loop that never shows its seam. | One hero image with nothing around it, or photos that each need more than a few words. | 284f | cinematic |
+| `brush-lettering` | A line said one word at a time with attitude: a manifesto, a hook, a punchline. Any words, any length. | Small type, long sentences, or anything that has to look clean and corporate. | 60f | handmade |
+| `mcp-connect` | Announcing an MCP server, an integration, an API or a sign-in: name it, show where it goes, type it, press Connect. | Showing your real product UI; the window is a stand-in with your words in it. | 151f | product |
 
 ## UI Primitives
 
