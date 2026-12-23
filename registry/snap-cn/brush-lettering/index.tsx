@@ -215,7 +215,7 @@ const SPACE = 0.4;
 /** Spaces a word the way the hand does: by the room between letters, not their boxes. */
 export function setWord(text: string, brush = 0.195, spacing = 0): Word {
   const upper = text.toUpperCase().normalize("NFD");
-  const [, body = "", tail = ""] = /^(.*?)(\.*)$/su.exec(upper) ?? [];
+  const [, body = "", tail = ""] = /^([\s\S]*?)(\.*)$/u.exec(upper) ?? [];
   const chars = body.match(/\P{M}\p{M}*/gu) ?? [];
   if (chars.some((c) => c.trim() && !letterFor(c))) {
     const plain = text.normalize("NFC");
