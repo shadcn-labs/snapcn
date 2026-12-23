@@ -839,6 +839,55 @@ For help, reply to this email or write to ${SUPPORT}.
 }
 
 /**
+ * A partner's sale, the moment the payment lands. The page it links to reads
+ * the same payment from Dodo, so the mail is a nudge and the page is the proof.
+ */
+export function partnerSaleEmail(
+  partner: { name: string; email: string; key: string },
+  sale: { plan: string; country: string; earns: string; own: boolean },
+): Email {
+  const url = `${SITE}/partners/${partner.key}`;
+  const lead = sale.own
+    ? "Your link works: this purchase was matched to you. It used your own email address, so it earns no commission."
+    : `Someone bought snapcn ${sale.plan} through your link.`;
+  const text = `Hi ${partner.name},
+
+${lead}
+
+Plan: ${sale.plan}
+Country: ${sale.country}
+You earn: ${sale.earns}
+
+See the full breakdown: ${url}
+
+That link is private to you. For help, reply to this email or write to ${SUPPORT}.
+
+— Sri`;
+
+  return {
+    to: partner.email,
+    subject: sale.own
+      ? "Your snapcn partner link works"
+      : `You made a sale: snapcn ${sale.plan}`,
+    reply_to: SUPPORT,
+    text,
+    html: accountShell({
+      preheader: `${sale.plan}, ${sale.country}. You earn: ${sale.earns}`,
+      greeting: `Hi ${esc(partner.name)},`,
+      heading: sale.own ? "Your link works" : "You made a sale",
+      lead: esc(lead),
+      rows: [
+        ["Plan", esc(sale.plan)],
+        ["Country", esc(sale.country)],
+        ["You earn", esc(sale.earns)],
+      ],
+      cta: { label: "See the breakdown", href: url },
+      note: "This link is private to you: anyone who has it can see your sales.",
+    }),
+  };
+}
+
+/**
  * Escape user-supplied text before it enters an HTML mail body.
  *
  * For any text we did not write ourselves — configuration included — before

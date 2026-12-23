@@ -64,6 +64,20 @@
       "when": 1790793174534,
       "tag": "0008_team_seats",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798006228020,
+      "tag": "0009_partners",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798013165628,
+      "tag": "0010_partner_pay_to",
+      "breakpoints": true
     }
   ]
 }

@@ -22,12 +22,18 @@ vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
   captured: [] as Array<{ event: string; id: string; props: unknown }>,
+  payment: null as unknown,
 }));
 
 vi.mock("@/lib/analytics-server", () => ({
   captureServer: async (event: string, id: string, props: unknown) => {
     h.captured.push({ event, id, props });
   },
+}));
+
+vi.mock("@/lib/server/dodo", async (original) => ({
+  ...(await original<typeof import("@/lib/server/dodo")>()),
+  getPayment: async () => h.payment,
 }));
 
 vi.mock("@/lib/server/db", () => ({ isDbConfigured: true }));
@@ -85,8 +91,18 @@ beforeEach(() => {
   process.env.DODO_WEBHOOK_SECRET = SECRET;
 });
 
-it("reports a subscription as a sale, with the amount", async () => {
+it("reports a subscription once, from the payment that has the amount", async () => {
   await POST(signed(event("subscription.active", "everything_annual")));
+  expect(sales()).toHaveLength(0);
+  await POST(
+    signed(
+      event("payment.succeeded", "everything_annual", {
+        settlement_amount: 12900,
+        settlement_currency: "USD",
+        charge_type: "new",
+      }),
+    ),
+  );
   expect(sales()).toHaveLength(1);
   expect(sales()[0].id).toBe("user_1");
   expect(sales()[0].props).toMatchObject({
@@ -96,11 +112,86 @@ it("reports a subscription as a sale, with the amount", async () => {
     product: "everything_annual",
     amount: 12900,
     currency: "USD",
+    revenue: 129,
+    revenue_currency: "USD",
   });
 });
 
+it("never books rupees as dollars while the settlement is pending", async () => {
+  await POST(
+    signed(
+      event("payment.succeeded", "lifetime", {
+        total_amount: 799400,
+        currency: "INR",
+      }),
+    ),
+  );
+  expect(sales()[0].props).toMatchObject({ revenue: null, amount: 799400 });
+});
+
+const guest = {
+  product: "lifetime",
+  visitor: "browser_1",
+  source: "x",
+  campaign: "launch",
+  last_source: "acme",
+};
+
+it("puts a guest's sale on their browser, with where they came from", async () => {
+  await POST(
+    signed(event("payment.succeeded", "lifetime", { metadata: guest })),
+  );
+  expect(sales()[0].id).toBe("browser_1");
+  expect(sales()[0].props).toMatchObject({
+    source: "x",
+    last_source: "acme",
+    bought_from: "acme",
+    $process_person_profile: true,
+    $set: { customer: true, plan: "pro" },
+    $set_once: { first_source: "x", first_campaign: "launch" },
+  });
+  expect(JSON.stringify(h.captured)).not.toContain("buyer@example.com");
+});
+
+it("does not count our own ?notrack=1 checkouts", async () => {
+  await POST(
+    signed(
+      event("payment.succeeded", "lifetime", {
+        metadata: { ...guest, notrack: "1" },
+      }),
+    ),
+  );
+  expect(h.captured).toHaveLength(0);
+});
+
+it("reports a full refund and a lost dispute, and only for our products", async () => {
+  const refund = (is_partial: boolean) =>
+    signed({
+      type: "refund.succeeded",
+      data: { payment_id: "pay_1", is_partial },
+    });
+  h.payment = { metadata: guest, settlement_amount: 24900 };
+  await POST(refund(true));
+  expect(h.captured).toHaveLength(0);
+  await POST(refund(false));
+  await POST(signed({ type: "dispute.lost", data: { payment_id: "pay_1" } }));
+  expect(h.captured.map((c) => [c.event, c.id])).toEqual([
+    ["refund", "browser_1"],
+    ["refund", "browser_1"],
+  ]);
+  h.payment = { metadata: { product: "some-other-product" } };
+  await POST(refund(false));
+  expect(h.captured).toHaveLength(2);
+});
+
 it("marks a renewal as one — revenue, but not a new customer", async () => {
-  await POST(signed(event("subscription.renewed", "everything_annual")));
+  await POST(
+    signed(
+      event("payment.succeeded", "everything_annual", {
+        charge_type: "renewal",
+      }),
+    ),
+  );
   expect(sales()[0].props).toMatchObject({ renewal: true });
 });
 

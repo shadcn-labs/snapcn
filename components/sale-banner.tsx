@@ -29,7 +29,7 @@ const HEIGHT = "2.375rem";
  * Account pages, where an offer reads as "you still have to pay" — and the
  * studio, a full-screen app where a bar costs canvas and sits on its toolbar.
  */
-const QUIET = ["/signin", "/account", "/studio"];
+const QUIET = ["/signin", "/account", "/studio", "/partners"];
 
 /** "4d 21h" while days are left, then "5h 12m" — plain text, no ticking. */
 export function remaining(ms: number) {

@@ -1,5 +1,11 @@
-import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { after, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import {
+  anonymousId,
+  captureServer,
+  distinctIdFromCookie,
+} from "@/lib/analytics-server";
 import {
   bannerOfferFor,
   bannerOfferLive,
@@ -10,6 +16,7 @@ import {
   PLANS,
 } from "@/lib/plans";
 import { clientIp } from "@/lib/server/client-ip";
+import { resolveCountry } from "@/lib/server/country";
 import { isDbConfigured } from "@/lib/server/db";
 import {
   createCheckout,
@@ -17,6 +24,7 @@ import {
   dodoConfigured,
 } from "@/lib/server/dodo";
 import { checkRateLimit } from "@/lib/server/rate-limit";
+import { attributionFrom, NOTRACK_COOKIE, PROD_HOST } from "@/lib/source";
 
 /**
  * POST /api/checkout — hand back a Dodo checkout URL for one product.
@@ -125,6 +133,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // Where this buyer came from, for the webhook to put on the sale. Never the
+  // reason a checkout fails, so a country nobody can resolve is just absent.
+  const jar = await cookies();
+  const notrack = jar.get(NOTRACK_COOKIE)?.value === "1";
+  const visitor = distinctIdFromCookie(jar);
+  const { country } = await resolveCountry(request.headers).catch(() => ({
+    country: null,
+  }));
+  const attribution = {
+    ...attributionFrom(jar),
+    ...(country ? { country } : {}),
+  };
+
   const checkout = (code: string | undefined) =>
     createCheckout({
       discountCode: code,
@@ -137,6 +158,9 @@ export async function POST(request: Request) {
       // payment apart from a subscription payment on the way back in. Values
       // must be strings; Dodo silently drops anything it does not understand.
       metadata: {
+        ...attribution,
+        ...(visitor ? { visitor: visitor.slice(0, 200) } : {}),
+        ...(notrack ? { notrack: "1" } : {}),
         ...(userId ? { user_id: userId } : {}),
         product,
         ...(code ? { offer: code } : {}),
@@ -171,6 +195,20 @@ export async function POST(request: Request) {
         throw err;
       console.warn("[checkout] discount refused, retrying without:", err);
       ({ checkoutUrl } = await checkout(undefined));
+    }
+    if (!notrack && new URL(publicOrigin(request)).hostname === PROD_HOST) {
+      after(async () =>
+        captureServer(
+          "checkout_redirected",
+          userId ??
+            visitor ??
+            (await anonymousId(
+              clientIp(request),
+              request.headers.get("user-agent") ?? "none",
+            )),
+          { ...attribution, product },
+        ),
+      );
     }
     return NextResponse.json({ checkoutUrl });
   } catch (err) {

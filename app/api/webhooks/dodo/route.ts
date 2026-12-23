@@ -8,7 +8,11 @@ import {
   tierForProduct,
 } from "@/lib/plans";
 import { isDbConfigured } from "@/lib/server/db";
-import { type DodoEvent, verifyWebhookSignature } from "@/lib/server/dodo";
+import {
+  type DodoEvent,
+  getPayment,
+  verifyWebhookSignature,
+} from "@/lib/server/dodo";
 import {
   paymentFailedEmail,
   proReadyEmail,
@@ -19,6 +23,8 @@ import {
   billingFor,
   userIdForEmail,
 } from "@/lib/server/entitlements";
+import { tellPartner } from "@/lib/server/partners";
+import { attributionOf } from "@/lib/source";
 
 // Node runtime: the signature check is an HMAC through `node:crypto` and a
 // `timingSafeEqual`, neither of which exists on the Edge runtime.
@@ -117,6 +123,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // Reported, never acted on. Also before the account lookup: the event is
+  // about a payment and carries none of that payment's metadata.
+  if (type === "refund.succeeded" || type === "dispute.lost") {
+    await reportRefund(type, data);
+    return NextResponse.json({ ok: true });
+  }
+
   if (!str(metadata.user_id) && !(ours && guestEmail)) {
     // 200, deliberately, on an event this app cannot use. A 4xx would put it
     // back in Dodo's retry queue and it would return for days — but no number
@@ -171,12 +184,14 @@ export async function POST(request: Request) {
   };
 
   /**
-   * The sale, reported once, from the branch that granted it.
+   * The sale, reported once, from `payment.succeeded`.
    *
    * Not at the top of the handler: this endpoint also hears cancellations,
    * failures and another brand's events, and every one of them is a signed,
-   * parseable payload. Only a branch that actually handed something over knows
-   * money moved. `captureServer` never throws and is awaited so the lambda is
+   * parseable payload. And not from `subscription.active`, where annual sales
+   * were reported until Dec 2026: a subscription payload has no amount, so
+   * every one of them landed with none. The payment behind it has the amount
+   * and the same metadata. `captureServer` never throws and is awaited so the lambda is
    * not killed before the request leaves.
    */
   const reportSale = async (
@@ -184,7 +199,31 @@ export async function POST(request: Request) {
     plan: string,
     renewal = false,
   ) => {
-    await captureServer("purchase_completed", userId, {
+    // Before the analytics opt-out below: that hides a sale from our charts,
+    // and must not hide one from the partner who is owed for it.
+    if (!renewal) await tellPartner(data);
+    // `?notrack=1` on the browser that checked out: one of our own tests.
+    if (metadata.notrack) return;
+    const attribution = attributionOf(metadata);
+    const billing = data.billing as { country?: unknown } | undefined;
+    // The signed-in id, else the browser that checked out, else the account
+    // the webhook made for a guest. Never the email.
+    const buyer = str(metadata.user_id) ?? str(metadata.visitor) ?? userId;
+    await captureServer("purchase_completed", buyer, {
+      ...attribution,
+      country: attribution.country ?? str(billing?.country),
+      payment_id: str(data.payment_id),
+      ...revenueOf(data),
+      $process_person_profile: true,
+      $set: { customer: true, plan },
+      $set_once: {
+        first_source: attribution.source,
+        first_campaign: attribution.campaign,
+        first_referrer: attribution.referrer,
+        bought_from: attribution.last_source ?? attribution.source,
+      },
+      // On the event as well: a breakdown by it needs no person lookup.
+      bought_from: attribution.last_source ?? attribution.source ?? null,
       kind,
       plan,
       renewal,
@@ -281,7 +320,6 @@ export async function POST(request: Request) {
           currentPeriodEnd: date(data.next_billing_date),
         });
         if (type === "subscription.active") await tellGuest();
-        await reportSale("subscription", plan, type === "subscription.renewed");
         break;
       }
 
@@ -360,8 +398,21 @@ export async function POST(request: Request) {
           break;
         }
 
-        // Subscription payments land here too, and the events above already
-        // handled those. Re-activating on both would mostly be harmless — but
+        // A subscription's money. The events above grant the plan; this is
+        // where the amount is. Swapping a card is a payment too, of nothing.
+        const subscribed = planForProduct(metadata.product);
+        if (subscribed && str(data.subscription_id)) {
+          if (data.is_update_payment_method !== true) {
+            await reportSale(
+              "subscription",
+              subscribed,
+              data.charge_type === "renewal",
+            );
+          }
+          break;
+        }
+
+        // Re-activating here as well would mostly be harmless — but
         // "buying the template pack renewed your subscription" is the version
         // of it that is not, so only a cart our own checkout tagged `pack`
         // counts as a pack purchase.
@@ -377,8 +428,8 @@ export async function POST(request: Request) {
       }
 
       default:
-        // Everything else Dodo sends — refunds, disputes,
-        // customer updates — is real, and none of it changes what this app
+        // Everything else Dodo sends — opened disputes, customer updates — is
+        // real, and none of it changes what this app
         // lets someone do. 200 so it is not redelivered.
         break;
     }
@@ -393,6 +444,71 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * The settled amount in major units, and its currency.
+ *
+ * Dodo can leave the settlement empty while a payment is pending. The charged
+ * amount stands in only when it is dollars: ₹7,994 summed as $7,994 is worse
+ * than a gap, and `amount`/`currency` still carry the raw charge.
+ */
+function revenueOf(data: Record<string, unknown>): {
+  revenue: number | null;
+  revenue_currency: string | null;
+} {
+  const settled = num(data.settlement_amount);
+  if (settled !== null) {
+    return {
+      revenue: settled / 100,
+      revenue_currency: str(data.settlement_currency),
+    };
+  }
+  const total = data.currency === "USD" ? num(data.total_amount) : null;
+  return total === null
+    ? { revenue: null, revenue_currency: null }
+    : { revenue: total / 100, revenue_currency: "USD" };
+}
+
+/**
+ * A full refund or a lost dispute, on the same person as the sale.
+ *
+ * Never throws: nothing is granted or revoked here, so a Dodo or PostHog
+ * failure is a missing number and not a reason for a redelivery.
+ */
+async function reportRefund(
+  type: "refund.succeeded" | "dispute.lost",
+  data: Record<string, unknown>,
+): Promise<void> {
+  try {
+    const paymentId = str(data.payment_id);
+    const payment = paymentId ? await getPayment(paymentId) : null;
+    const metadata = payment?.metadata ?? {};
+    const plan =
+      planForProduct(metadata.product) ?? oneTimePlanFor(metadata.product);
+    if (!payment || metadata.notrack) return;
+    if (!plan && metadata.product !== "pack") return;
+    if (
+      type === "refund.succeeded" &&
+      data.is_partial !== false &&
+      payment.refund_status !== "full"
+    )
+      return;
+    await captureServer(
+      "refund",
+      str(metadata.user_id) ?? str(metadata.visitor) ?? `payment-${paymentId}`,
+      {
+        ...attributionOf(metadata),
+        ...revenueOf(payment as unknown as Record<string, unknown>),
+        reason: type === "dispute.lost" ? "dispute" : "refund",
+        payment_id: paymentId,
+        product: metadata.product,
+        plan: plan ?? "pack",
+      },
+    );
+  } catch (err) {
+    console.warn(`[dodo] ${type} not reported:`, err);
+  }
 }
 
 /** Non-empty string, or null — Dodo omits fields rather than nulling them. */

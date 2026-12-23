@@ -455,3 +455,56 @@ export const sharedVideos = pgTable(
   // "My links", newest first, is the only list this table is ever queried for.
   (t) => [index("shared_video_user_created_idx").on(t.userId, t.createdAt)],
 );
+
+// --- Partners ---
+
+/**
+ * Somebody paid a share of the sales their link brings (`lib/partners.ts`).
+ *
+ * The sales themselves are not here and must not be: `/partners/<key>` reads
+ * them from Dodo, which is the whole reason a partner can believe the page. A
+ * copy in our own database would be a number we could have typed.
+ */
+export const partners = pgTable("partner", {
+  /** What their link says — `?ref=<slug>` — and so what the payment carries. */
+  slug: text("slug").primaryKey(),
+  /** Addresses their private page. Never the slug, which is public. */
+  key: uuid("key").notNull().unique().defaultRandom(),
+  name: text("name").notNull(),
+  /** Told about each sale, and the address that marks a purchase as their own. */
+  email: text("email").notNull(),
+  /**
+   * Where their money goes: a Wise or PayPal email, or bank details. Free text,
+   * because we send by hand and the provider is not chosen. Only we set it — a
+   * partner's page opens on its link alone, and a leaked link must not be able
+   * to redirect a payout.
+   */
+  payTo: text("pay_to"),
+  /** On the row, so changing the default never changes a deal already made. */
+  percent: integer("percent").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * One row per sale paid out. Keyed by the payment, so no sale can be paid
+ * twice whatever the page does. The amount is kept as paid: Dodo's numbers can
+ * still move (a late dispute), what we sent cannot.
+ */
+export const partnerPayouts = pgTable(
+  "partner_payout",
+  {
+    paymentId: text("payment_id").primaryKey(),
+    partnerSlug: text("partner_slug")
+      .notNull()
+      .references(() => partners.slug),
+    /** Minor units of `currency`. */
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull(),
+    /** The transfer, in the words that let them find it: "PayPal 8XK…". */
+    reference: text("reference").notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("partner_payout_partner_idx").on(t.partnerSlug)],
+);

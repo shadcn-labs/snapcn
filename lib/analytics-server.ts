@@ -137,12 +137,23 @@ export type ServerEvent =
    * signed-in browser person to — so a purchase joins to the same person who
    * clicked `upgrade_started`, and the funnel closes.
    *
+   * A guest's is the browser id their checkout carried (`metadata.visitor`),
+   * which joins it to the pages they read before paying.
+   *
    * Props: `plan`, `product`, `kind` (subscription | lifetime | pack),
    * `renewal` (a renewed subscription is revenue, but it is not a new
    * customer — count them apart or month two looks like growth), and `amount`
-   * / `currency` when the payload carries them.
+   * / `currency` when the payload carries them. `revenue` is the settled
+   * amount in major units, and the attribution keys are `lib/source.ts`'s.
    */
-  | "purchase_completed";
+  | "purchase_completed"
+  /**
+   * `/api/checkout` handed out a Dodo link. Between `upgrade_started` (a click)
+   * and `purchase_completed`: does a lost sale die here or on Dodo's page?
+   */
+  | "checkout_redirected"
+  /** A full refund or a lost dispute. Which sources sell to people who stay? */
+  | "refund";
 
 type Props = Record<string, unknown>;
 
@@ -180,13 +191,16 @@ export async function captureServer(
         event,
         distinct_id: distinctId,
         properties: {
-          ...properties,
           // Mirrors the client's `person_profiles: "identified_only"`: count the
           // event, don't mint a person for every crawler that hits the registry.
+          // A sale overrides it — a buyer is a person, and `$set` needs one.
           $process_person_profile: false,
+          ...properties,
         },
         timestamp,
       }),
+      // The webhook awaits this; a slow PostHog must not hold up a payment.
+      signal: AbortSignal.timeout(1500),
     });
   } catch {
     // Swallowed on purpose. See the doc comment.
