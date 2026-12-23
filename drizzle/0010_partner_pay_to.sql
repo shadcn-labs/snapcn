@@ -1,0 +1,1 @@
+ALTER TABLE "partner" ADD COLUMN "pay_to" text;

@@ -38,7 +38,15 @@ PostHog, and **only** PostHog — do not add a second tracker. Two places:
 
 Autocapture, pageviews, pageleave, web vitals, exceptions and session replay are
 all SDK config in `app/posthog-provider.tsx` — don't hand-roll any of them.
-Events are not sent from `pnpm dev`; verify with `pnpm build && pnpm start`.
+Browser events are sent only from `snapcn.dev` — never localhost or a preview —
+and `?notrack=1` opts a browser out (`?notrack=0` undoes it). Server events are
+not sent from `pnpm dev`.
+
+`lib/source.ts` is sale attribution: first and last touch in two 90-day cookies →
+Dodo metadata (`/api/checkout`) → `purchase_completed` (the Dodo webhook). A new
+on-site `?ref=` placement goes in its `PLACEMENTS`, or it reads as a source.
+Partners are paid from it: `/partners` (ours, `ADMIN_EMAILS`) and
+`/partners/<key>` (one partner's). Sales there are read from Dodo, never stored.
 
 ## Two component tiers
 

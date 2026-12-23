@@ -7,6 +7,13 @@ import {
   startPostHog,
   withPostHog,
 } from "@/lib/posthog-client";
+import {
+  notTracked,
+  PROD_HOST,
+  rememberSource,
+  scrubEmail,
+  touchProperties,
+} from "@/lib/source";
 
 /**
  * Boots posthog-js.
@@ -46,10 +53,34 @@ import {
  */
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // A partner's page is addressed by its secret, and a partner checking their
+    // sales is not a visitor. Nothing records either.
+    if (window.location.pathname.startsWith("/partners")) {
+      disablePostHog();
+      return;
+    }
+    // First, and whatever happens below: a sale is attributed from these
+    // cookies even when PostHog never loads.
+    rememberSource();
+    const skip = notTracked();
+    // Dodo adds the buyer's email to its return URL. Gone before anything here
+    // can record the address bar.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("email")) {
+      url.searchParams.delete("email");
+      window.history.replaceState(window.history.state, "", url);
+    }
+
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
     // No key (a fork, a local checkout, a preview build) → no tracker, and every
     // `trackEvent` call downstream turns into a no-op rather than a crash.
-    if (!key || looksLikeBot()) {
+    // Same for localhost, preview deployments and `?notrack=1`.
+    if (
+      !key ||
+      skip ||
+      window.location.hostname !== PROD_HOST ||
+      looksLikeBot()
+    ) {
       disablePostHog();
       return;
     }
@@ -83,15 +114,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           // moves", watching one person fail to find the Customize panel is worth
           // more than a month of aggregate counts. Inputs are masked by default.
           //
-          // Off in development, and not for tidiness: `before_send` drops every dev
-          // event anyway, so the recorder has nothing to record — but it still
-          // fetches its own 60KB bundle through the `/ingest` rewrite on every page
-          // load. That is a server-side proxy hop to PostHog on a dev box, and when
-          // it resets it surfaces as a bare `TypeError: fetch failed` with
-          // ECONNRESET and no application frames, next to four "could not load
-          // recorder" lines. Both disappear when nothing asks for the recorder.
-          //
-          // And off at startup in production too — it is turned on below, once the
+          // Off at startup — it is turned on below, once the
           // page has loaded and gone idle. Starting it here put the recorder's 67KB
           // download and its snapshot of the entire page into the same second as
           // the hero, on every visit, and on a slow phone that second is several.
@@ -99,18 +122,30 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           disable_session_recording: true,
 
           // `pnpm dev` would otherwise post local clicking-around into the same
-          // project the conversion numbers are read from. Events are still built and
-          // logged (`debug()`), just not sent — so you can verify wiring from the
-          // console. To verify end-to-end, run `pnpm build && pnpm start`: NODE_ENV
-          // is "production" there and events go out for real.
+          // project the conversion numbers are read from; the `PROD_HOST` check
+          // above keeps every other host out.
+          //
+          // `loaded` runs before the first pageview, so that one carries the
+          // source too.
           loaded: (ph) => {
-            if (process.env.NODE_ENV === "development") ph.debug();
+            ph.register(touchProperties());
           },
           before_send: (event) => {
-            if (process.env.NODE_ENV === "development") return null;
             // Error tracking is only worth reading if everything in it is
             // actionable. Three classes of noise are not — see `isNoise`.
             if (event?.event === "$exception" && isNoise(event)) return null;
+            if (event) {
+              for (const bag of [
+                event.properties,
+                event.$set,
+                event.$set_once,
+              ]) {
+                for (const [k, v] of Object.entries(bag ?? {})) {
+                  if (bag && typeof v === "string" && v.includes("email="))
+                    bag[k] = scrubEmail(v);
+                }
+              }
+            }
             return event;
           },
         }),
@@ -124,7 +159,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   // override still honours the project's sampling and triggers — this changes
   // when recording starts, never who is recorded.
   useEffect(() => {
-    if (process.env.NODE_ENV === "development") return;
+    if (window.location.hostname !== PROD_HOST) return;
     if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return;
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;

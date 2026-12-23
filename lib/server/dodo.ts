@@ -331,6 +331,24 @@ export interface DodoPayment {
   created_at: string;
   customer?: { customer_id?: string; email?: string };
   metadata?: Record<string, string>;
+  refund_status?: string | null;
+  dispute_status?: string | null;
+  brand_id?: string;
+  charge_type?: string | null;
+  /** What the buyer was charged, tax included, in minor units of `currency`. */
+  total_amount?: number;
+  currency?: string;
+  /**
+   * The same charge as it reaches our balance, and the tax and Dodo fee taken
+   * out of it. Only on a single payment, never in a list, and null until Dodo
+   * settles it.
+   */
+  settlement_amount?: number | null;
+  settlement_tax?: number | null;
+  settlement_fee?: number | null;
+  settlement_currency?: string | null;
+  billing?: { country?: string | null };
+  refunds?: { amount?: number | null; status?: string }[];
 }
 
 /** One payment, or null when Dodo has no such id (or no key is set). */
@@ -351,6 +369,68 @@ export async function getPayment(
       `Dodo ${res.status} reading payment`,
     );
   return (await res.json()) as DodoPayment;
+}
+
+/**
+ * Every paid payment of ours since `since`, newest first.
+ *
+ * Filtered by brand because the Dodo account sells other products, some under
+ * the same product names. The brand is read off our own product rather than
+ * configured: one less id to get wrong per mode.
+ *
+ * Throws rather than returning a short list — a partner must see "couldn't
+ * load", never fewer sales than they made.
+ */
+export async function listPaidPayments(since: string): Promise<DodoPayment[]> {
+  const brand = await snapcnBrand();
+  const all: DodoPayment[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { items } = await dodoGet<{ items: DodoPayment[] }>(
+      `/payments?${new URLSearchParams({
+        status: "succeeded",
+        brand_id: brand,
+        created_at_gte: since,
+        page_size: String(PAGE_SIZE),
+        page_number: String(page),
+      })}`,
+    );
+    all.push(...items);
+    if (items.length < PAGE_SIZE) return all;
+  }
+  throw new Error("More payments than listPaidPayments reads.");
+}
+
+let brand: { product: string; id: string } | null = null;
+
+/** The Dodo brand snapcn's products belong to. */
+export async function snapcnBrand(): Promise<string> {
+  const product = process.env.DODO_PRODUCT_LIFETIME;
+  if (!product) throw new Error("DODO_PRODUCT_LIFETIME is not set.");
+  if (brand?.product !== product) {
+    const { brand_id } = await dodoGet<{ brand_id: string }>(
+      `/products/${encodeURIComponent(product)}`,
+    );
+    brand = { product, id: brand_id };
+  }
+  return brand.id;
+}
+
+async function dodoGet<T>(path: string): Promise<T> {
+  const res = await fetch(`${baseUrl()}${path}`, {
+    headers: {
+      Authorization: `Bearer ${process.env.DODO_API_KEY}`,
+      "User-Agent": "snapcn-server/1.0 (+https://snapcn.dev)",
+    },
+    signal: AbortSignal.timeout(10_000),
+    cache: "no-store",
+  });
+  if (!res.ok)
+    throw new DodoApiError(
+      res.status,
+      null,
+      `Dodo ${res.status} reading ${path.split("?")[0]}`,
+    );
+  return (await res.json()) as T;
 }
 
 /**
