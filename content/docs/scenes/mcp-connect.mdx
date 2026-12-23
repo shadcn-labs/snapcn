@@ -1,0 +1,105 @@
+---
+title: MCP Connect
+description: A title splits around your logo, a settings window tips up from below, the camera dives into its first field, the command types itself, and a cursor presses Connect
+---
+
+<ComponentPreview name="mcp-connect" />
+
+## Installation
+
+<InstallBlock name="mcp-connect" />
+
+## Component code
+
+The exact file `shadcn add` copies into your project.
+
+<ComponentSource name="mcp-connect" />
+
+## Usage
+
+Set `brand`, `logo` and the `value` that gets typed. Everything else has a default. Long copy
+is safe: the title shrinks to fit, the field grows, and the camera follows the typing.
+
+`mcpConnectFrames` tells you how long your copy needs.
+
+```tsx
+// src/Root.tsx
+import { Composition, staticFile } from "remotion";
+import {
+  McpConnect,
+  mcpConnectFrames,
+} from "@/components/snap-cn/mcp-connect";
+
+const props = {
+  brand: "Acme",
+  logo: staticFile("acme.svg"),
+  accent: "#16a34a",
+  label: "Server URL",
+  placeholder: "https://",
+  value: "mcp.acme.com/mcp",
+};
+
+export const RemotionRoot = () => (
+  <Composition
+    id="McpConnect"
+    component={() => <McpConnect {...props} />}
+    durationInFrames={mcpConnectFrames(props)}
+    fps={30}
+    width={1920}
+    height={1080}
+  />
+);
+```
+
+The first `prefilled` characters are already in the field when the camera arrives, so pick a
+number that ends on a word: 3 for `mcp` or `npx`.
+
+An icon that brings its own background should fill the tile: `logoBackground="transparent"` and
+`logoScale={1}`.
+
+The scene ends with the row starting to lift, ready for a cut to your next shot. Set
+`exit={false}` and an `endHold` to end on the finished button instead.
+
+It is not only for MCP. Change the words and it launches an API key page, a webhook or a sign-in.
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "intro", type: "string", default: "\"Introducing\"", description: "The word that opens the scene and splits" },
+    { name: "splitAt", type: "number", default: "0", description: "Characters before the split. 0 is the middle" },
+    { name: "brand", type: "string", default: "\"snapcn\"", description: "Left of the logo" },
+    { name: "suffix", type: "string", default: "\"MCP\"", description: "Right of the logo" },
+    { name: "logo", type: "string | ReactNode", default: "snapcn mark", description: "An image URL or path, or any element" },
+    { name: "logoBackground", type: "string", default: "accent", description: "The tile behind the logo" },
+    { name: "logoColor", type: "string", default: "accentForeground", description: "Colour of a logo drawn with currentColor" },
+    { name: "logoScale", type: "number", default: "0.56", description: "Share of the tile the logo fills" },
+    { name: "logoSize", type: "number", default: "68", description: "Tile side, px on an 884x490 stage" },
+    { name: "accent", type: "string", default: "theme primary", description: "The logo tile and the finished button" },
+    { name: "accentForeground", type: "string", default: "theme primaryForeground", description: "Text on the accent" },
+    { name: "label", type: "string", default: "\"Command\"", description: "Label of the field the camera dives into" },
+    { name: "placeholder", type: "string", default: "\"npx my-mcp-server\"", description: "What that field shows in the window" },
+    { name: "value", type: "string", default: "\"npx @snapcn/mcp\"", description: "What gets typed" },
+    { name: "prefilled", type: "number", default: "3", description: "Characters already typed when the camera arrives" },
+    { name: "typeSpeed", type: "number", default: "2", description: "Frames per character" },
+    { name: "button", type: "string", default: "\"Connect\"", description: "Button before the press" },
+    { name: "buttonDone", type: "string", default: "\"Connected\"", description: "Button after it" },
+    { name: "items", type: "string | SidebarItem[]", default: "7 rows", description: "Sidebar rows: \"One | Two\", or { label, icon? }[] with your own icons" },
+    { name: "activeItem", type: "number", default: "6", description: "The lit row, from 1. Also the first half of the breadcrumb" },
+    { name: "searchLabel", type: "string", default: "\"Search\"", description: "Sidebar search box" },
+    { name: "pageTitle", type: "string", default: "\"Add MCP Server\"", description: "Second half of the breadcrumb" },
+    { name: "description", type: "string", default: "one line", description: "Sentence under the breadcrumb" },
+    { name: "fields", type: "FormField[]", default: "2 rows", description: "The fields below, as { label, placeholders }. One box per placeholder" },
+    { name: "cursor", type: "boolean", default: "true", description: "Show the cursor" },
+    { name: "tilt", type: "number", default: "28.3", description: "Degrees the window leans as it rises" },
+    { name: "titleHold", type: "number", default: "0", description: "Extra frames before the window rises" },
+    { name: "exit", type: "boolean", default: "true", description: "Lift the row at the end" },
+    { name: "endHold", type: "number", default: "0", description: "Extra frames at the end" },
+    { name: "speed", type: "number", default: "1", description: "Playback rate" },
+    { name: "fontFamily", type: "string", default: "Inter", description: "A registry face, or a CSS family you have loaded" },
+    { name: "theme", type: "Partial<SnapCnTheme>", description: "Title page colours" },
+    { name: "mode", type: "\"light\" | \"dark\"", default: "\"light\"", description: "Title page" },
+    { name: "appTheme", type: "Partial<SnapCnTheme>", description: "Window and close-up colours" },
+    { name: "appMode", type: "\"light\" | \"dark\"", default: "\"dark\"", description: "Window and close-up" },
+  ]}
+/>
