@@ -53,6 +53,7 @@ beforeEach(() => {
   h.jar = new Map([
     ["x_src", { value: '{"source":"x","landing":"/","at":"2026-12-01"}' }],
     ["x_last", { value: '{"source":"acme","medium":"partner"}' }],
+    ["x_ref", { value: "zed%2Cacme" }],
   ]);
 });
 
@@ -64,6 +65,7 @@ it("puts both touches and the browser on the payment", async () => {
     first_seen: "2026-12-01",
     last_source: "acme",
     last_medium: "partner",
+    ref: "zed,acme",
     visitor: "browser_1",
     country: "BR",
   });
