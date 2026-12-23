@@ -49,7 +49,10 @@ export function NavDesktop({
           setHighlight(null);
         }
       }}
-      className={cn("relative hidden items-center gap-0.5 sm:flex", className)}
+      className={cn(
+        "relative hidden items-center gap-0.5 min-[1100px]:flex",
+        className,
+      )}
     >
       <SlidingHighlight rect={highlight} />
       {links.map((link) => (
