@@ -1,0 +1,113 @@
+import {
+  type ComponentConfig,
+  FONT_FAMILY_CONTROL,
+  FPS,
+  H,
+  W,
+} from "@/lib/customizer-config";
+
+/** 84 frames: four words slide in, the line holds, then parts in the middle. */
+export const chromaTrailConfig: ComponentConfig = {
+  componentName: "ChromaTrail",
+  importPath: "@/components/snap-cn/chroma-trail",
+  controls: {
+    text: { type: "text", default: "Make videos with code", label: "Text" },
+    trailColor: {
+      type: "color",
+      default: "#fbff5a",
+      label: "Near ink",
+      brand: "accent",
+    },
+    tailColor: { type: "color", default: "#fbbeef", label: "Far ink" },
+    birthColor: { type: "color", default: "#fbb287", label: "Starting ink" },
+    trail: {
+      type: "number",
+      default: 1,
+      min: 0,
+      max: 3,
+      step: 0.1,
+      label: "Trail length",
+    },
+    distance: {
+      type: "number",
+      default: 2,
+      min: 0.5,
+      max: 8,
+      step: 0.25,
+      label: "Slide (em)",
+    },
+    direction: {
+      type: "select",
+      default: "left",
+      options: ["left", "right"],
+      label: "Travels",
+    },
+    exit: {
+      type: "select",
+      default: "part",
+      options: ["part", "slide", "none"],
+      label: "Exit",
+    },
+    fontFamily: FONT_FAMILY_CONTROL,
+    fontSize: {
+      type: "number",
+      default: 45,
+      min: 24,
+      max: 160,
+      step: 1,
+      label: "Type size",
+    },
+    fontWeight: {
+      type: "number",
+      default: 460,
+      min: 400,
+      max: 700,
+      step: 10,
+      label: "Weight",
+    },
+    stagger: {
+      type: "number",
+      default: 3.75,
+      min: 0,
+      max: 15,
+      step: 0.25,
+      label: "Between words (frames)",
+    },
+    settle: {
+      type: "number",
+      default: 24,
+      min: 8,
+      max: 60,
+      step: 1,
+      label: "Landing (frames)",
+    },
+    hold: {
+      type: "number",
+      default: 48,
+      min: 10,
+      max: 150,
+      step: 1,
+      label: "Hold (frames)",
+    },
+    mode: {
+      type: "select",
+      default: "light",
+      options: ["light", "dark"],
+      label: "Mode",
+    },
+    speed: {
+      type: "number",
+      default: 1,
+      min: 0.25,
+      max: 2,
+      step: 0.05,
+      label: "Speed",
+    },
+  },
+  durationInFrames: 84,
+  fps: FPS,
+  compositionWidth: W,
+  compositionHeight: H,
+};
+
+export default chromaTrailConfig;

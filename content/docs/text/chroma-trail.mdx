@@ -1,0 +1,26 @@
+---
+title: Chroma Trail
+description: A line builds word by word, each word sliding into place with a smear of orange, yellow and pink ink trailing behind it, then parts down the middle
+---
+
+<ComponentPreview name="chroma-trail" />
+
+## Installation
+
+<InstallBlock name="chroma-trail" />
+
+## Component code
+
+The exact file `shadcn add` copies into your project.
+
+<ComponentSource name="chroma-trail" />
+
+## Usage
+
+84 frames at 30fps. An opening title or tagline that needs colour and speed without leaving a clean page. Every colour, distance and timing is a prop: `trail` stretches the smear, `distance` the slide, `exit` parts the line, slides it on or leaves it standing. Page and type colours come from your `SnapCnTheme`, and `mode` switches light and dark; under light type the inks darken so the line stays readable.
+
+```tsx
+import { ChromaTrail } from "@/components/snap-cn/chroma-trail";
+
+export const Beat = () => <ChromaTrail />;
+```
