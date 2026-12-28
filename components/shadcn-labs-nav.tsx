@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * "[Labs mark] / snapcn ▾" — the header every Shadcn Labs project wears
- * (termcn, framecn, emailcn …), lifted from termcn's `labs-nav.tsx`: the mark
+ * (termcn, ogimagecn, emailcn …), lifted from termcn's `labs-nav.tsx`: the mark
  * goes to shadcn-labs.com, the name opens a full-width panel of the sibling
  * projects. Our mark stays as the home link between the two.
  *
