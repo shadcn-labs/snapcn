@@ -9,7 +9,7 @@ export const MINT = "#A1EEBD";
 
 export const GITHUB_URL = "https://github.com/shadcn-labs/snapcn";
 export const X_URL = "https://x.com/snapcndev";
-/** snapcn is a Shadcn Labs project — the family behind termcn, framecn, emailcn. */
+/** snapcn is a Shadcn Labs project — the family behind termcn, ogimagecn, emailcn. */
 export const SHADCN_LABS_URL = "https://shadcn-labs.com";
 
 /**
@@ -27,11 +27,6 @@ export const LABS_SECTIONS: { title: string; items: LabsLink[] }[] = [
         href: "https://termcn.dev",
         name: "termcn",
         description: "Terminal UI components for CLIs, on Ink and OpenTUI.",
-      },
-      {
-        href: "https://framecn.dev",
-        name: "framecn",
-        description: "Video components built on Editframe.",
       },
       {
         href: "https://ogimagecn.com",
